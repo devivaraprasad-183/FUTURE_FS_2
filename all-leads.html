@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CRM Pro — All Leads</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0a0f;--bg2:#0f0f17;--bg3:#141420;
+  --surface:#1a1a28;--surface2:#202035;
+  --border:rgba(255,255,255,0.06);--border2:rgba(255,255,255,0.1);
+  --text:#f0f0f8;--text2:#8888aa;
+  --accent:#7c6af7;--accent2:#a594ff;--accent-glow:rgba(124,106,247,0.25);
+  --teal:#2dd4bf;--rose:#f43f6a;--amber:#fbbf24;--green:#34d399;
+  --sidebar-w:240px;
+}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:.4}
+.layout{display:flex;min-height:100vh}
+
+/* SIDEBAR */
+.sidebar{width:var(--sidebar-w);background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;z-index:100}
+.sidebar-top{padding:28px 20px 20px;border-bottom:1px solid var(--border)}
+.logo-wrap{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo-icon{width:36px;height:36px;background:var(--accent);border-radius:10px;display:grid;place-items:center;box-shadow:0 0 20px var(--accent-glow)}
+.logo-icon svg{width:18px;height:18px;color:#fff}
+.logo-name{font-family:'Syne',sans-serif;font-weight:800;font-size:17px;letter-spacing:-.3px;color:var(--text)}
+.logo-badge{font-size:9px;font-weight:600;background:var(--accent);color:#fff;padding:2px 6px;border-radius:20px;letter-spacing:.5px;margin-left:auto}
+.nav{flex:1;padding:16px 12px;overflow-y:auto}
+.nav-label{font-size:10px;font-weight:600;letter-spacing:1.2px;color:var(--text2);text-transform:uppercase;padding:8px 8px 6px;margin-top:8px}
+.nav-item{list-style:none;margin-bottom:2px}
+.nav-link{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:var(--text2);text-decoration:none;font-size:13.5px;font-weight:500;transition:all .2s;position:relative;overflow:hidden}
+.nav-link:hover{color:var(--text);background:var(--surface)}
+.nav-link.active{color:var(--accent2);background:rgba(124,106,247,.12)}
+.nav-link.active::before{content:'';position:absolute;left:0;top:20%;bottom:20%;width:3px;background:var(--accent);border-radius:0 3px 3px 0}
+.nav-link i{width:16px;text-align:center;font-size:13px}
+.nav-pill{margin-left:auto;font-size:10px;font-weight:700;background:var(--rose);color:#fff;padding:2px 7px;border-radius:20px;min-width:20px;text-align:center}
+.nav-pill.green{background:var(--green);color:#0a0a0f}
+.sidebar-footer{padding:12px;border-top:1px solid var(--border)}
+.user-card{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;background:var(--surface);cursor:pointer;transition:background .2s}
+.user-card:hover{background:var(--surface2)}
+.user-av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--teal));display:grid;place-items:center;font-family:'Syne',sans-serif;font-size:13px;font-weight:800;color:#fff;flex-shrink:0}
+.user-name2{font-size:13px;font-weight:600;color:var(--text);display:block}
+.user-role2{font-size:11px;color:var(--text2)}
+
+/* MAIN */
+.main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;min-height:100vh}
+.topbar{height:64px;background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;padding:0 28px;position:sticky;top:0;z-index:50}
+.topbar-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:var(--text);letter-spacing:-.2px}
+.topbar-breadcrumb{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text2)}
+.topbar-breadcrumb span:last-child{color:var(--text);font-weight:500}
+.topbar-sep{opacity:.3}
+.search-wrap{margin-left:auto;position:relative}
+.search-wrap i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text2);font-size:12px}
+.search-input{background:var(--surface);border:1px solid var(--border2);border-radius:10px;color:var(--text);padding:8px 12px 8px 34px;font-size:13px;font-family:'DM Sans',sans-serif;width:220px;outline:none;transition:all .2s}
+.search-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow);width:260px}
+.search-input::placeholder{color:var(--text2)}
+.topbar-actions{display:flex;align-items:center;gap:8px}
+.icon-btn{width:36px;height:36px;border-radius:10px;border:1px solid var(--border2);background:var(--surface);color:var(--text2);cursor:pointer;display:grid;place-items:center;font-size:13px;transition:all .2s;position:relative}
+.icon-btn:hover{background:var(--surface2);color:var(--text)}
+.notif-dot{position:absolute;top:7px;right:7px;width:7px;height:7px;background:var(--rose);border-radius:50%;border:1.5px solid var(--bg2)}
+.content{padding:28px;flex:1}
+
+/* PAGE HEADER */
+.page-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:24px;animation:fadeUp .5s ease both}
+.page-header h1{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;letter-spacing:-.5px;line-height:1.2}
+.page-header p{font-size:13px;color:var(--text2);margin-top:4px}
+.header-cta{display:flex;align-items:center;gap:8px;background:var(--accent);color:#fff;border:none;padding:10px 18px;border-radius:10px;font-size:13px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .2s;box-shadow:0 4px 16px var(--accent-glow);flex-shrink:0;text-decoration:none}
+.header-cta:hover{transform:translateY(-1px);box-shadow:0 8px 24px var(--accent-glow)}
+
+/* MINI STATS */
+.mini-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:20px;animation:fadeUp .5s ease both .05s}
+.mini-stat{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 18px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all .2s}
+.mini-stat:hover{border-color:var(--border2);transform:translateY(-2px)}
+.ms-icon{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;font-size:14px;flex-shrink:0}
+.ms-icon.c1{background:rgba(124,106,247,.15);color:var(--accent2)}
+.ms-icon.c2{background:rgba(45,212,191,.15);color:var(--teal)}
+.ms-icon.c3{background:rgba(251,191,36,.12);color:var(--amber)}
+.ms-icon.c4{background:rgba(52,211,153,.12);color:var(--green)}
+.ms-icon.c5{background:rgba(244,63,106,.12);color:var(--rose)}
+.ms-val{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;letter-spacing:-.8px;line-height:1}
+.ms-label{font-size:11px;color:var(--text2);margin-top:2px}
+
+/* FILTER BAR */
+.filter-bar{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 20px;margin-bottom:20px;flex-wrap:wrap;animation:fadeUp .5s ease both .1s}
+.filter-tabs{display:flex;gap:4px}
+.ftab{padding:7px 16px;border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer;border:none;background:none;color:var(--text2);font-family:'DM Sans',sans-serif;transition:all .2s}
+.ftab:hover{color:var(--text);background:var(--surface2)}
+.ftab.active{background:var(--accent);color:#fff}
+.filter-sep{width:1px;height:28px;background:var(--border2);margin:0 4px}
+.filter-right{display:flex;gap:8px;margin-left:auto;align-items:center}
+.fselect{background:var(--bg3);border:1px solid var(--border2);color:var(--text2);font-family:'DM Sans',sans-serif;font-size:12px;padding:7px 12px;border-radius:8px;outline:none;cursor:pointer;transition:border-color .2s}
+.fselect:focus{border-color:var(--accent);color:var(--text)}
+.icon-btn-sm{height:34px;padding:0 14px;border-radius:8px;border:1px solid var(--border2);background:var(--bg3);color:var(--text2);cursor:pointer;display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:500;font-family:'DM Sans',sans-serif;transition:all .2s}
+.icon-btn-sm:hover{background:var(--surface2);color:var(--text)}
+.icon-btn-sm i{font-size:11px}
+
+/* TABLE CARD */
+.table-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;animation:fadeUp .5s ease both .15s}
+.table-card-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--border)}
+.table-card-head h3{font-family:'Syne',sans-serif;font-size:14px;font-weight:700}
+.table-card-head p{font-size:12px;color:var(--text2);margin-top:2px}
+.tch-right{display:flex;align-items:center;gap:8px}
+
+/* TABLE */
+.leads-tbl{width:100%;border-collapse:collapse}
+.leads-tbl th{text-align:left;font-size:10.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text2);padding:12px 16px;border-bottom:1px solid var(--border);background:var(--bg3);white-space:nowrap;cursor:pointer;user-select:none}
+.leads-tbl th:hover{color:var(--text)}
+.leads-tbl th:first-child{padding-left:22px}
+.leads-tbl th:last-child{padding-right:22px;cursor:default}
+.leads-tbl td{padding:13px 16px;font-size:13px;border-bottom:1px solid var(--border);vertical-align:middle}
+.leads-tbl td:first-child{padding-left:22px}
+.leads-tbl td:last-child{padding-right:22px}
+.leads-tbl tr:last-child td{border-bottom:none}
+.leads-tbl tbody tr{transition:background .15s;cursor:pointer}
+.leads-tbl tbody tr:hover td{background:var(--bg3)}
+
+/* Checkbox */
+.cb{width:16px;height:16px;border-radius:5px;border:1.5px solid var(--border2);background:transparent;cursor:pointer;appearance:none;transition:all .15s;display:block}
+.cb:checked{background:var(--accent);border-color:var(--accent)}
+.cb:checked::after{content:'✓';display:block;color:#fff;font-size:10px;text-align:center;line-height:14px}
+
+/* Lead cell */
+.lead-cell{display:flex;align-items:center;gap:10px}
+.lead-av{width:32px;height:32px;border-radius:50%;font-size:11px;font-weight:700;display:grid;place-items:center;color:#fff;flex-shrink:0}
+.lead-name-cell{font-size:13.5px;font-weight:600}
+.lead-email-cell{font-size:11.5px;color:var(--text2);margin-top:1px}
+
+/* Badges */
+.badge{font-size:10.5px;font-weight:700;padding:4px 10px;border-radius:20px;letter-spacing:.3px;white-space:nowrap}
+.b-new{background:rgba(124,106,247,.15);color:var(--accent2)}
+.b-contacted{background:rgba(251,191,36,.12);color:var(--amber)}
+.b-converted{background:rgba(52,211,153,.12);color:var(--green)}
+.b-lost{background:rgba(244,63,106,.12);color:var(--rose)}
+
+/* Score */
+.score-wrap{display:flex;align-items:center;gap:8px}
+.score-bar{flex:1;height:5px;background:var(--border);border-radius:10px;overflow:hidden;min-width:52px}
+.score-fill{height:100%;border-radius:10px}
+.score-val{font-size:12px;font-weight:600;min-width:26px;text-align:right}
+
+/* Source */
+.source-tag{font-size:11.5px;color:var(--text2);display:flex;align-items:center;gap:5px}
+.source-tag i{font-size:10px}
+
+/* Actions */
+.action-btns{display:flex;align-items:center;gap:6px;opacity:0;transition:opacity .15s}
+tr:hover .action-btns{opacity:1}
+.act-btn{width:28px;height:28px;border-radius:7px;border:1px solid var(--border2);background:var(--surface2);color:var(--text2);cursor:pointer;display:grid;place-items:center;font-size:11px;transition:all .15s}
+.act-btn:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.act-btn.danger:hover{background:var(--rose);border-color:var(--rose);color:#fff}
+
+/* Pagination */
+.pagination{display:flex;align-items:center;justify-content:space-between;padding:16px 22px;border-top:1px solid var(--border)}
+.pag-info{font-size:12.5px;color:var(--text2)}
+.pag-btns{display:flex;gap:4px;align-items:center}
+.pag-btn{width:32px;height:32px;border-radius:8px;border:1px solid var(--border2);background:none;color:var(--text2);font-size:12.5px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s;display:grid;place-items:center}
+.pag-btn:hover{background:var(--surface2);color:var(--text)}
+.pag-btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.pag-btn:disabled{opacity:.3;cursor:not-allowed}
+.pag-dots{color:var(--text2);padding:0 4px;font-size:13px}
+
+/* Grid view */
+.grid-card{background:var(--bg3);border:1px solid var(--border);border-radius:14px;padding:18px;cursor:pointer;transition:all .2s}
+.grid-card:hover{border-color:var(--border2);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.3)}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--surface2);border-radius:10px}
+@media(max-width:900px){.sidebar{transform:translateX(-100%)}.main{margin-left:0}.mini-stats{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-top">
+    <a class="logo-wrap" href="dashboard.html">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+      </div>
+      <span class="logo-name">CRM</span>
+      <span class="logo-badge">v1</span>
+    </a>
+  </div>
+  <nav class="nav">
+    <div class="nav-label">Overview</div>
+    <ul>
+      <li class="nav-item"><a href="dashboard.html" class="nav-link"><i class="fas fa-th-large"></i><span>Dashboard</span></a></li>
+      <li class="nav-item"><a href="dashboard.html" class="nav-link"><i class="fas fa-chart-bar"></i><span>Analytics</span></a></li>
+    </ul>
+    <div class="nav-label">Leads</div>
+    <ul>
+      <li class="nav-item"><a href="all-leads.html" class="nav-link active"><i class="fas fa-users"></i><span>All Leads</span><span class="nav-pill green">248</span></a></li>
+      <li class="nav-item"><a href="add-lead.html" class="nav-link"><i class="fas fa-user-plus"></i><span>Add Lead</span></a></li>
+
+    </ul>
+    <div class="nav-label">Account</div>
+    <ul>
+      <li class="nav-item"><a href="settings.html" class="nav-link"><i class="fas fa-cog"></i><span>Settings</span></a></li>
+      <li class="nav-item"><a href="login.html" class="nav-link" onclick="if(confirm('Sign out of CRM Pro?'))window.location.href='login.html';return false;"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a></li>
+    </ul>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-card">
+      <div class="user-av">AU</div>
+      <div><span class="user-name2">Admin User</span><span class="user-role2">Administrator</span></div>
+      <i class="fas fa-ellipsis" style="margin-left:auto;color:var(--text2);font-size:13px"></i>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <header class="topbar">
+    <div>
+      <div class="topbar-title">All Leads</div>
+      <div class="topbar-breadcrumb"><span>Home</span><span class="topbar-sep">/</span><span>Leads</span></div>
+    </div>
+    <div class="search-wrap">
+      <i class="fas fa-search"></i>
+      <input class="search-input" type="text" placeholder="Search leads, emails…" id="searchInput">
+    </div>
+    <div class="topbar-actions">
+      <button class="icon-btn"><i class="fas fa-bell"></i><span class="notif-dot"></span></button>
+      <button class="icon-btn"><i class="fas fa-cog"></i></button>
+    </div>
+  </header>
+
+  <div class="content">
+    <div class="page-header">
+      <div><h1>All Leads</h1><p>Manage and track your entire lead pipeline.</p></div>
+      <a href="add-lead.html" class="header-cta"><i class="fas fa-plus"></i> Add Lead</a>
+    </div>
+
+    <!-- Mini Stats -->
+    <div class="mini-stats">
+      <div class="mini-stat"><div class="ms-icon c1"><i class="fas fa-users"></i></div><div><div class="ms-val" id="ms-total">248</div><div class="ms-label">Total</div></div></div>
+      <div class="mini-stat"><div class="ms-icon c2"><i class="fas fa-user-plus"></i></div><div><div class="ms-val" id="ms-new">45</div><div class="ms-label">New</div></div></div>
+      <div class="mini-stat"><div class="ms-icon c3"><i class="fas fa-phone-alt"></i></div><div><div class="ms-val" id="ms-contacted">128</div><div class="ms-label">Contacted</div></div></div>
+      <div class="mini-stat"><div class="ms-icon c4"><i class="fas fa-check-circle"></i></div><div><div class="ms-val" id="ms-converted">38</div><div class="ms-label">Converted</div></div></div>
+      <div class="mini-stat"><div class="ms-icon c5"><i class="fas fa-times-circle"></i></div><div><div class="ms-val" id="ms-lost">37</div><div class="ms-label">Lost</div></div></div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="filter-bar">
+      <div class="filter-tabs">
+        <button class="ftab active" data-tab="all" onclick="filterTab(this,'all')">All <span style="opacity:.5;font-weight:400">248</span></button>
+        <button class="ftab" data-tab="new" onclick="filterTab(this,'new')">New <span style="opacity:.5;font-weight:400">45</span></button>
+        <button class="ftab" data-tab="contacted" onclick="filterTab(this,'contacted')">Contacted <span style="opacity:.5;font-weight:400">128</span></button>
+        <button class="ftab" data-tab="converted" onclick="filterTab(this,'converted')">Converted <span style="opacity:.5;font-weight:400">38</span></button>
+        <button class="ftab" data-tab="lost" onclick="filterTab(this,'lost')">Lost <span style="opacity:.5;font-weight:400">37</span></button>
+      </div>
+      <div class="filter-sep"></div>
+      <div class="filter-right">
+        <select class="fselect" onchange="filterSource(this.value)">
+          <option value="">All Sources</option>
+          <option>Organic</option><option>Referral</option>
+          <option>Paid Ads</option><option>Cold Outreach</option>
+        </select>
+        <select class="fselect" onchange="sortLeads(this.value)">
+          <option value="newest">Newest First</option>
+          <option value="name">Name A–Z</option>
+          <option value="score">Highest Score</option>
+        </select>
+        <button class="icon-btn-sm"><i class="fas fa-download"></i> Export</button>
+        <button class="icon-btn-sm" id="viewToggle" onclick="toggleView()"><i class="fas fa-th" id="viewIcon"></i>&nbsp;Grid</button>
+      </div>
+    </div>
+
+    <!-- Table Card -->
+    <div class="table-card">
+      <div class="table-card-head">
+        <div><h3>Lead Directory</h3><p id="countLabel">Showing all leads</p></div>
+        <div class="tch-right">
+          <span id="bulkBtn" style="display:none">
+            <button class="icon-btn-sm" style="color:var(--rose);border-color:rgba(244,63,106,.3)" onclick="bulkDelete()"><i class="fas fa-trash"></i>&nbsp;Delete Selected</button>
+          </span>
+        </div>
+      </div>
+
+      <!-- Table View -->
+      <div id="tableView">
+        <table class="leads-tbl">
+          <thead>
+            <tr>
+              <th style="width:44px"><input type="checkbox" class="cb" id="selectAll" onchange="toggleAll(this)"></th>
+              <th onclick="sortBy('name')">Lead <i class="fas fa-sort" style="opacity:.3;font-size:9px"></i></th>
+              <th onclick="sortBy('status')">Status</th>
+              <th>Source</th>
+              <th onclick="sortBy('score')">Score <i class="fas fa-sort" style="opacity:.3;font-size:9px"></i></th>
+              <th>Company</th>
+              <th>Phone</th>
+              <th onclick="sortBy('date')">Added</th>
+              <th style="width:110px">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="leadsBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Grid View -->
+      <div id="gridView" style="display:none;padding:20px">
+        <div id="gridBody" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px"></div>
+      </div>
+
+      <div class="pagination">
+        <span class="pag-info" id="pagInfo">Page 1 of 1</span>
+        <div class="pag-btns" id="pagBtns"></div>
+      </div>
+    </div>
+  </div>
+</main>
+</div>
+
+<script>
+const PAGE_SIZE = 8;
+let currentPage = 1, filtered = [], total = 0, pages = 1;
+let currentTab = 'all', currentSource = '', currentSort = 'newest';
+let isGrid = false, selected = new Set();
+
+const badgeMap = { new:'b-new', contacted:'b-contacted', converted:'b-converted', lost:'b-lost', qualified:'b-qualified' };
+const srcIcon  = { Organic:'fa-leaf', Referral:'fa-user-friends', 'Paid Ads':'fa-ad', 'Cold Outreach':'fa-paper-plane', Event:'fa-calendar' };
+function scoreColor(n){ return n>=80?'var(--green)':n>=60?'var(--amber)':'var(--rose)'; }
+
+// ── FETCH LEADS FROM API ─────────────────────────────────────
+async function fetchLeads() {
+  try {
+    const params = new URLSearchParams({
+      page   : currentPage,
+      limit  : PAGE_SIZE,
+      sort   : currentSort,
+    });
+    if (currentTab !== 'all') params.set('status', currentTab);
+    if (currentSource)        params.set('source', currentSource);
+    const q = document.getElementById('searchInput').value.trim();
+    if (q) params.set('search', q);
+
+    const res  = await fetch('/api/leads?' + params.toString());
+    const data = await res.json();
+    if (!data.success) throw new Error(data.error);
+
+    filtered = data.data;
+    total    = data.total;
+    pages    = data.pages || 1;
+
+    // Update tab counts
+    const counts = data.counts;
+    document.querySelectorAll('.ftab').forEach(btn => {
+      const tab = btn.dataset.tab;
+      if (tab && counts[tab] !== undefined) {
+        const n = btn.querySelector('span.tab-count');
+        if (n) n.textContent = counts[tab];
+      }
+    });
+
+    // Update mini-stats
+    ['ms-total','ms-new','ms-contacted','ms-converted','ms-lost'].forEach((cls, i) => {
+      const keys = ['total','new','contacted','converted','lost'];
+      const el = document.getElementById(cls);
+      if (el) el.textContent = counts[keys[i]] || 0;
+    });
+
+    renderTable();
+  } catch (err) {
+    console.error('API error:', err.message);
+    // Show error in table
+    document.getElementById('leadsBody').innerHTML =
+      `<tr><td colspan="9" style="text-align:center;padding:32px;color:var(--text2)">
+         <i class="fas fa-exclamation-circle" style="color:var(--rose);margin-right:8px"></i>
+         Could not load leads — is the server running?
+       </td></tr>`;
+    renderPagination();
+  }
+}
+
+// ── RENDER TABLE ─────────────────────────────────────────────
+function renderTable() {
+  document.getElementById('countLabel').textContent =
+    `Showing ${filtered.length ? (currentPage-1)*PAGE_SIZE+1 : 0}–${Math.min(currentPage*PAGE_SIZE, total)} of ${total} leads`;
+
+  document.getElementById('leadsBody').innerHTML = filtered.map(l => `
+    <tr>
+      <td><input type="checkbox" class="cb row-cb" value="${l.id}" onchange="rowCheck(this,${l.id})" ${selected.has(l.id)?'checked':''}></td>
+      <td><div class="lead-cell">
+        <div class="lead-av" style="background:${l.avatar_color}">${l.avatar}</div>
+        <div><div class="lead-name-cell">${l.name}</div><div class="lead-email-cell">${l.email}</div></div>
+      </div></td>
+      <td><span class="badge ${badgeMap[l.status]}">${l.status.charAt(0).toUpperCase()+l.status.slice(1)}</span></td>
+      <td><div class="source-tag"><i class="fas ${srcIcon[l.source]||'fa-circle'}"></i>${l.source}</div></td>
+      <td><div class="score-wrap">
+        <div class="score-bar"><div class="score-fill" style="width:${l.score}%;background:${scoreColor(l.score)}"></div></div>
+        <span class="score-val" style="color:${scoreColor(l.score)}">${l.score}</span>
+      </div></td>
+      <td style="color:var(--text2);font-size:13px">${l.company||'—'}</td>
+      <td style="color:var(--text2);font-size:12.5px">${l.phone||'—'}</td>
+      <td style="color:var(--text2);font-size:12px;white-space:nowrap">${l.date}</td>
+      <td><div class="action-btns">
+        <button class="act-btn" title="View"><i class="fas fa-eye"></i></button>
+        <button class="act-btn" title="Edit"><i class="fas fa-pen"></i></button>
+        <button class="act-btn danger" title="Delete" onclick="deleteLead(event,${l.id})"><i class="fas fa-trash"></i></button>
+      </div></td>
+    </tr>`).join('');
+
+  // Grid view
+  document.getElementById('gridBody').innerHTML = filtered.map(l => `
+    <div class="grid-card">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+        <div class="lead-av" style="background:${l.avatar_color};width:40px;height:40px;font-size:13px">${l.avatar}</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:13.5px;font-weight:600">${l.name}</div>
+          <div style="font-size:11.5px;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${l.email}</div>
+        </div>
+        <span class="badge ${badgeMap[l.status]}">${l.status.charAt(0).toUpperCase()+l.status.slice(1)}</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;font-size:12.5px">
+        <div style="display:flex;justify-content:space-between"><span style="color:var(--text2)">Company</span><span>${l.company||'—'}</span></div>
+        <div style="display:flex;justify-content:space-between"><span style="color:var(--text2)">Source</span><span>${l.source}</span></div>
+        <div style="margin-top:4px">
+          <div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="color:var(--text2)">Score</span><span style="color:${scoreColor(l.score)};font-weight:700">${l.score}</span></div>
+          <div style="height:4px;background:var(--border);border-radius:10px;overflow:hidden"><div style="height:100%;width:${l.score}%;background:${scoreColor(l.score)};border-radius:10px"></div></div>
+        </div>
+      </div>
+    </div>`).join('');
+
+  renderPagination();
+}
+
+function renderPagination() {
+  document.getElementById('pagInfo').textContent = `Page ${currentPage} of ${pages||1}`;
+  let html = `<button class="pag-btn" onclick="goPage(${currentPage-1})" ${currentPage===1?'disabled':''}><i class="fas fa-chevron-left"></i></button>`;
+  for (let i=1; i<=pages; i++) {
+    if (i===1||i===pages||Math.abs(i-currentPage)<=1) html+=`<button class="pag-btn ${i===currentPage?'active':''}" onclick="goPage(${i})">${i}</button>`;
+    else if (Math.abs(i-currentPage)===2) html+=`<span class="pag-dots">…</span>`;
+  }
+  html += `<button class="pag-btn" onclick="goPage(${currentPage+1})" ${currentPage===pages?'disabled':''}><i class="fas fa-chevron-right"></i></button>`;
+  document.getElementById('pagBtns').innerHTML = html;
+}
+
+function goPage(n) { if(n<1||n>pages) return; currentPage=n; fetchLeads(); }
+
+function filterTab(el, tab) {
+  document.querySelectorAll('.ftab').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  currentTab=tab; currentPage=1; fetchLeads();
+}
+
+function filterSource(v) { currentSource=v; currentPage=1; fetchLeads(); }
+function sortLeads(v)    { currentSort=v;   currentPage=1; fetchLeads(); }
+
+let searchTimer;
+document.addEventListener('DOMContentLoaded', () => {
+  const si = document.getElementById('searchInput');
+  if (si) si.addEventListener('input', () => { clearTimeout(searchTimer); searchTimer=setTimeout(()=>{currentPage=1;fetchLeads();},350); });
+});
+
+function toggleAll(cb) {
+  document.querySelectorAll('.row-cb').forEach(c => {
+    c.checked = cb.checked;
+    const id = parseInt(c.value);
+    cb.checked ? selected.add(id) : selected.delete(id);
+  });
+  document.getElementById('bulkBtn').style.display = selected.size ? 'inline' : 'none';
+}
+
+function rowCheck(cb, id) {
+  cb.checked ? selected.add(id) : selected.delete(id);
+  document.getElementById('bulkBtn').style.display = selected.size ? 'inline' : 'none';
+}
+
+async function deleteLead(e, id) {
+  e.stopPropagation();
+  if (!confirm('Delete this lead?')) return;
+  try {
+    const res  = await fetch(`/api/leads/${id}`, { method:'DELETE' });
+    const data = await res.json();
+    if (!data.success) throw new Error(data.error);
+    selected.delete(id);
+    fetchLeads();
+  } catch(err) { alert('Delete failed: ' + err.message); }
+}
+
+async function bulkDelete() {
+  if (!confirm(`Delete ${selected.size} lead(s)?`)) return;
+  try {
+    const res  = await fetch('/api/leads', { method:'DELETE', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ids:[...selected]}) });
+    const data = await res.json();
+    if (!data.success) throw new Error(data.error);
+    selected.clear();
+    document.getElementById('bulkBtn').style.display = 'none';
+    fetchLeads();
+  } catch(err) { alert('Bulk delete failed: ' + err.message); }
+}
+
+function toggleView() {
+  isGrid=!isGrid;
+  document.getElementById('tableView').style.display=isGrid?'none':'block';
+  document.getElementById('gridView').style.display=isGrid?'block':'none';
+  document.getElementById('viewToggle').innerHTML=`<i class="${isGrid?'fas fa-list':'fas fa-th'}" id="viewIcon"></i>&nbsp;${isGrid?'List':'Grid'}`;
+}
+
+// Boot
+fetchLeads();
+</script>
+</body>
+</html>

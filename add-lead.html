@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CRM Pro — Add Lead</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0a0f;--bg2:#0f0f17;--bg3:#141420;
+  --surface:#1a1a28;--surface2:#202035;
+  --border:rgba(255,255,255,0.06);--border2:rgba(255,255,255,0.1);
+  --text:#f0f0f8;--text2:#8888aa;
+  --accent:#7c6af7;--accent2:#a594ff;--accent-glow:rgba(124,106,247,0.25);
+  --teal:#2dd4bf;--rose:#f43f6a;--amber:#fbbf24;--green:#34d399;
+  --sidebar-w:240px;
+}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:.4}
+.layout{display:flex;min-height:100vh}
+
+/* SIDEBAR */
+.sidebar{width:var(--sidebar-w);background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;z-index:100}
+.sidebar-top{padding:28px 20px 20px;border-bottom:1px solid var(--border)}
+.logo-wrap{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo-icon{width:36px;height:36px;background:var(--accent);border-radius:10px;display:grid;place-items:center;box-shadow:0 0 20px var(--accent-glow)}
+.logo-icon svg{width:18px;height:18px;color:#fff}
+.logo-name{font-family:'Syne',sans-serif;font-weight:800;font-size:17px;letter-spacing:-.3px;color:var(--text)}
+.logo-badge{font-size:9px;font-weight:600;background:var(--accent);color:#fff;padding:2px 6px;border-radius:20px;letter-spacing:.5px;margin-left:auto}
+.nav{flex:1;padding:16px 12px;overflow-y:auto}
+.nav-label{font-size:10px;font-weight:600;letter-spacing:1.2px;color:var(--text2);text-transform:uppercase;padding:8px 8px 6px;margin-top:8px}
+.nav-item{list-style:none;margin-bottom:2px}
+.nav-link{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:var(--text2);text-decoration:none;font-size:13.5px;font-weight:500;transition:all .2s;position:relative;overflow:hidden}
+.nav-link:hover{color:var(--text);background:var(--surface)}
+.nav-link.active{color:var(--accent2);background:rgba(124,106,247,.12)}
+.nav-link.active::before{content:'';position:absolute;left:0;top:20%;bottom:20%;width:3px;background:var(--accent);border-radius:0 3px 3px 0}
+.nav-link i{width:16px;text-align:center;font-size:13px}
+.nav-pill{margin-left:auto;font-size:10px;font-weight:700;background:var(--rose);color:#fff;padding:2px 7px;border-radius:20px;min-width:20px;text-align:center}
+.nav-pill.green{background:var(--green);color:#0a0a0f}
+.sidebar-footer{padding:12px;border-top:1px solid var(--border)}
+.user-card{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;background:var(--surface);cursor:pointer;transition:background .2s}
+.user-card:hover{background:var(--surface2)}
+.user-av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--teal));display:grid;place-items:center;font-family:'Syne',sans-serif;font-size:13px;font-weight:800;color:#fff;flex-shrink:0}
+.user-name2{font-size:13px;font-weight:600;color:var(--text);display:block}
+.user-role2{font-size:11px;color:var(--text2)}
+
+/* MAIN */
+.main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;min-height:100vh}
+.topbar{height:64px;background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;padding:0 28px;position:sticky;top:0;z-index:50}
+.topbar-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:var(--text);letter-spacing:-.2px}
+.topbar-breadcrumb{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text2)}
+.topbar-breadcrumb a{color:var(--text2);text-decoration:none}
+.topbar-breadcrumb a:hover{color:var(--text)}
+.topbar-breadcrumb span:last-child{color:var(--text);font-weight:500}
+.topbar-sep{opacity:.3}
+.topbar-actions{margin-left:auto;display:flex;align-items:center;gap:8px}
+.icon-btn{width:36px;height:36px;border-radius:10px;border:1px solid var(--border2);background:var(--surface);color:var(--text2);cursor:pointer;display:grid;place-items:center;font-size:13px;transition:all .2s;position:relative}
+.icon-btn:hover{background:var(--surface2);color:var(--text)}
+.notif-dot{position:absolute;top:7px;right:7px;width:7px;height:7px;background:var(--rose);border-radius:50%;border:1.5px solid var(--bg2)}
+.content{padding:28px;flex:1}
+
+/* PAGE HEADER */
+.page-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:28px;animation:fadeUp .5s ease both}
+.page-header h1{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;letter-spacing:-.5px;line-height:1.2}
+.page-header p{font-size:13px;color:var(--text2);margin-top:4px}
+.btn-outline{display:flex;align-items:center;gap:8px;background:none;color:var(--text2);border:1px solid var(--border2);padding:10px 18px;border-radius:10px;font-size:13px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .2s;text-decoration:none}
+.btn-outline:hover{background:var(--surface);color:var(--text)}
+
+/* LAYOUT */
+.form-layout{display:grid;grid-template-columns:1fr 320px;gap:24px;align-items:start;animation:fadeUp .5s ease both .05s}
+
+/* FORM CARD */
+.form-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.form-card-head{padding:22px 26px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px}
+.form-card-head-icon{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-size:15px}
+.fch-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:700}
+.fch-sub{font-size:12px;color:var(--text2);margin-top:2px}
+.form-body{padding:26px}
+
+/* FORM SECTIONS */
+.form-section{margin-bottom:28px}
+.form-section:last-child{margin-bottom:0}
+.section-title{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--text2);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.section-title::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* FORM GRID */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form-grid.cols-1{grid-template-columns:1fr}
+
+/* FORM GROUP */
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-label{font-size:12px;font-weight:600;color:var(--text2);letter-spacing:.3px}
+.form-label .req{color:var(--rose);margin-left:2px}
+
+.form-input,.form-select,.form-textarea{
+  background:var(--bg3);border:1px solid var(--border2);border-radius:10px;
+  color:var(--text);padding:11px 14px;font-size:13.5px;
+  font-family:'DM Sans',sans-serif;outline:none;transition:all .2s;width:100%
+}
+.form-input::placeholder,.form-textarea::placeholder{color:var(--text2)}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow);background:var(--surface)}
+.form-input.error{border-color:var(--rose);box-shadow:0 0 0 3px rgba(244,63,106,.15)}
+.form-select{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238888aa' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:34px}
+.form-textarea{resize:vertical;min-height:90px;line-height:1.6}
+.input-wrap{position:relative}
+.input-icon{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--text2);font-size:13px;pointer-events:none}
+.input-wrap .form-input{padding-left:38px}
+.form-hint{font-size:11px;color:var(--text2)}
+.form-error{font-size:11px;color:var(--rose);display:none}
+.form-error.show{display:block}
+
+/* TAGS */
+.tags-input-wrap{background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:8px 12px;display:flex;flex-wrap:wrap;gap:6px;cursor:text;transition:all .2s;min-height:44px;align-items:flex-start}
+.tags-input-wrap:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow);background:var(--surface)}
+.tag-chip{background:rgba(124,106,247,.18);color:var(--accent2);font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:20px;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.tag-chip button{background:none;border:none;color:var(--accent2);cursor:pointer;font-size:12px;padding:0;line-height:1;opacity:.7;transition:opacity .15s}
+.tag-chip button:hover{opacity:1}
+.tag-input{border:none;background:none;outline:none;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;min-width:80px;flex:1;padding:2px 0}
+.tag-input::placeholder{color:var(--text2)}
+
+/* SLIDER */
+.slider{-webkit-appearance:none;appearance:none;width:100%;height:5px;background:var(--border2);border-radius:10px;outline:none;cursor:pointer}
+.slider::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--accent);cursor:pointer;box-shadow:0 0 0 3px var(--accent-glow),0 2px 6px rgba(0,0,0,.4);transition:transform .15s}
+.slider::-webkit-slider-thumb:hover{transform:scale(1.2)}
+.score-labels{display:flex;justify-content:space-between;font-size:10px;color:var(--text2);margin-top:6px}
+
+/* PILLS */
+.pill-group{display:flex;flex-wrap:wrap;gap:8px}
+.pill-opt{position:relative}
+.pill-opt input{position:absolute;opacity:0;width:0;height:0}
+.pill-label{display:flex;align-items:center;gap:7px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--border2);background:var(--bg3);color:var(--text2);font-size:12.5px;font-weight:600;cursor:pointer;transition:all .2s;white-space:nowrap}
+.pill-label i{font-size:11px}
+.pill-label:hover{background:var(--surface2);color:var(--text)}
+.pill-opt input:checked+.pill-label{border-color:var(--accent);background:rgba(124,106,247,.12);color:var(--accent2)}
+
+/* AVATAR */
+.avatar-preview{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:#fff;margin-bottom:16px;transition:all .3s;background:linear-gradient(135deg,#7c6af7,#a594ff)}
+.avatar-color-row{display:flex;gap:8px;flex-wrap:wrap}
+.av-color{width:24px;height:24px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:all .2s;flex-shrink:0}
+.av-color:hover{transform:scale(1.15)}
+.av-color.selected{border-color:#fff;transform:scale(1.15)}
+
+/* SIDE CARD */
+.side-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;position:sticky;top:88px}
+.side-card-head{padding:18px 22px;border-bottom:1px solid var(--border)}
+.side-card-head h3{font-family:'Syne',sans-serif;font-size:13px;font-weight:700}
+.side-card-head p{font-size:11.5px;color:var(--text2);margin-top:2px}
+.side-card-body{padding:20px 22px;display:flex;flex-direction:column;gap:16px}
+
+/* PREVIEW */
+.lead-preview{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:18px}
+.lp-top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.lp-av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-family:'Syne',sans-serif;font-size:15px;font-weight:800;color:#fff;flex-shrink:0;transition:background .3s}
+.lp-name{font-size:14px;font-weight:700}
+.lp-email{font-size:11.5px;color:var(--text2)}
+.lp-rows{display:flex;flex-direction:column;gap:8px}
+.lp-row{display:flex;justify-content:space-between;font-size:12px;padding:6px 0;border-bottom:1px solid var(--border)}
+.lp-row:last-child{border-bottom:none}
+.lp-key{color:var(--text2)}
+.lp-val{font-weight:600;text-align:right}
+
+/* CHECKLIST */
+.checklist{display:flex;flex-direction:column;gap:8px}
+.check-item{display:flex;align-items:center;gap:10px;font-size:12.5px}
+.check-dot{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--border2);display:grid;place-items:center;font-size:9px;flex-shrink:0;transition:all .2s}
+.check-dot.done{background:var(--green);border-color:var(--green);color:#0a0a0f}
+.check-label{color:var(--text2)}
+.check-label.done{color:var(--text)}
+
+/* FOOTER */
+.form-footer{display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:20px 26px;border-top:1px solid var(--border);background:var(--bg3)}
+.btn-cancel{background:none;border:1px solid var(--border2);color:var(--text2);padding:10px 20px;border-radius:10px;font-size:13px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .2s;text-decoration:none;display:inline-flex;align-items:center;gap:7px}
+.btn-cancel:hover{background:var(--surface);color:var(--text)}
+.btn-submit{background:var(--accent);border:none;color:#fff;padding:11px 24px;border-radius:10px;font-size:13px;font-weight:700;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .2s;box-shadow:0 4px 16px var(--accent-glow);display:flex;align-items:center;gap:8px}
+.btn-submit:hover{transform:translateY(-1px);box-shadow:0 8px 24px var(--accent-glow)}
+.btn-submit:active{transform:translateY(0)}
+.btn-submit:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+/* TOAST */
+.toast{position:fixed;bottom:28px;right:28px;background:var(--surface);border:1px solid var(--border2);border-radius:14px;padding:16px 20px;display:flex;align-items:center;gap:14px;font-size:13.5px;font-weight:500;box-shadow:0 16px 48px rgba(0,0,0,.5);z-index:1000;transform:translateY(80px);opacity:0;transition:all .35s cubic-bezier(.4,0,.2,1);pointer-events:none;min-width:280px;max-width:380px}
+.toast.show{transform:translateY(0);opacity:1;pointer-events:auto}
+.toast-icon{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:14px;flex-shrink:0}
+.toast-icon.s{background:rgba(52,211,153,.15);color:var(--green)}
+.toast-icon.e{background:rgba(244,63,106,.15);color:var(--rose)}
+.toast-title{font-weight:700;margin-bottom:2px;font-size:13.5px}
+.toast-sub{font-size:12px;color:var(--text2)}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--surface2);border-radius:10px}
+@media(max-width:1000px){.form-layout{grid-template-columns:1fr}.side-card{position:relative;top:0}}
+@media(max-width:900px){.sidebar{transform:translateX(-100%)}.main{margin-left:0}}
+@media(max-width:600px){.form-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-top">
+    <a class="logo-wrap" href="dashboard.html">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+      </div>
+      <span class="logo-name">CRM </span>
+      <span class="logo-badge">DVP</span>
+    </a>
+  </div>
+  <nav class="nav">
+    <div class="nav-label">Overview</div>
+    <ul>
+      <li class="nav-item"><a href="dashboard.html" class="nav-link"><i class="fas fa-th-large"></i><span>Dashboard</span></a></li>
+      <li class="nav-item"><a href="dashboard.html" class="nav-link"><i class="fas fa-chart-bar"></i><span>Analytics</span></a></li>
+    </ul>
+    <div class="nav-label">Leads</div>
+    <ul>
+      <li class="nav-item"><a href="all-leads.html" class="nav-link"><i class="fas fa-users"></i><span>All Leads</span><span class="nav-pill green">248</span></a></li>
+      <li class="nav-item"><a href="add-lead.html" class="nav-link active"><i class="fas fa-user-plus"></i><span>Add Lead</span></a></li>
+
+    </ul>
+    <div class="nav-label">Account</div>
+    <ul>
+      <li class="nav-item"><a href="settings.html" class="nav-link"><i class="fas fa-cog"></i><span>Settings</span></a></li>
+      <li class="nav-item"><a href="login.html" class="nav-link" onclick="if(confirm('Sign out of CRM Pro?'))window.location.href='login.html';return false;"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a></li>
+    </ul>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-card">
+      <div class="user-av">AU</div>
+      <div><span class="user-name2">Admin User</span><span class="user-role2">Administrator</span></div>
+      <i class="fas fa-ellipsis" style="margin-left:auto;color:var(--text2);font-size:13px"></i>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <header class="topbar">
+    <div>
+      <div class="topbar-title">Add Lead</div>
+      <div class="topbar-breadcrumb">
+        <a href="dashboard.html">Home</a><span class="topbar-sep">/</span>
+        <a href="all-leads.html">Leads</a><span class="topbar-sep">/</span>
+        <span>Add Lead</span>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button class="icon-btn"><i class="fas fa-bell"></i><span class="notif-dot"></span></button>
+      <button class="icon-btn" onclick="window.location.href='settings.html'"><i class="fas fa-cog"></i></button>
+    </div>
+  </header>
+
+  <div class="content">
+    <div class="page-header">
+      <div>
+        <h1>Add New Lead</h1>
+        <p>Fill in the details below to create a new lead entry.</p>
+      </div>
+      <a href="all-leads.html" class="btn-outline"><i class="fas fa-arrow-left"></i> Back to Leads</a>
+    </div>
+
+    <div class="form-layout">
+
+      <!-- MAIN FORM -->
+      <div class="form-card">
+        <div class="form-card-head">
+          <div class="form-card-head-icon" style="background:rgba(124,106,247,.15);color:var(--accent2)"><i class="fas fa-user-plus"></i></div>
+          <div>
+            <div class="fch-title">Lead Information</div>
+            <div class="fch-sub">Personal, contact &amp; qualification details</div>
+          </div>
+        </div>
+
+        <div class="form-body">
+
+          <!-- AVATAR -->
+          <div class="form-section">
+            <div class="section-title"><i class="fas fa-palette" style="color:var(--accent2)"></i>Avatar Color</div>
+            <div class="avatar-preview" id="avatarPreview">?</div>
+            <div class="avatar-color-row">
+              <div class="av-color selected" style="background:linear-gradient(135deg,#7c6af7,#a594ff)" data-color="linear-gradient(135deg,#7c6af7,#a594ff)" onclick="pickColor(this)"></div>
+              <div class="av-color" style="background:linear-gradient(135deg,#2dd4bf,#22d3ee)" data-color="linear-gradient(135deg,#2dd4bf,#22d3ee)" onclick="pickColor(this)"></div>
+              <div class="av-color" style="background:linear-gradient(135deg,#34d399,#10b981)" data-color="linear-gradient(135deg,#34d399,#10b981)" onclick="pickColor(this)"></div>
+              <div class="av-color" style="background:linear-gradient(135deg,#fbbf24,#f59e0b)" data-color="linear-gradient(135deg,#fbbf24,#f59e0b)" onclick="pickColor(this)"></div>
+              <div class="av-color" style="background:linear-gradient(135deg,#f43f6a,#e11d48)" data-color="linear-gradient(135deg,#f43f6a,#e11d48)" onclick="pickColor(this)"></div>
+              <div class="av-color" style="background:linear-gradient(135deg,#fb923c,#ea580c)" data-color="linear-gradient(135deg,#fb923c,#ea580c)" onclick="pickColor(this)"></div>
+              <div class="av-color" style="background:linear-gradient(135deg,#38bdf8,#0284c7)" data-color="linear-gradient(135deg,#38bdf8,#0284c7)" onclick="pickColor(this)"></div>
+              <div class="av-color" style="background:linear-gradient(135deg,#f472b6,#db2777)" data-color="linear-gradient(135deg,#f472b6,#db2777)" onclick="pickColor(this)"></div>
+            </div>
+          </div>
+
+          <!-- PERSONAL INFO -->
+          <div class="form-section">
+            <div class="section-title"><i class="fas fa-user" style="color:var(--accent2)"></i>Personal Info</div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label">First Name <span class="req">*</span></label>
+                <div class="input-wrap"><i class="input-icon fas fa-user"></i>
+                  <input class="form-input" id="firstName" type="text" placeholder="John" oninput="updatePreview()">
+                </div>
+                <span class="form-error" id="err-firstName">First name is required</span>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Last Name <span class="req">*</span></label>
+                <div class="input-wrap"><i class="input-icon fas fa-user"></i>
+                  <input class="form-input" id="lastName" type="text" placeholder="Doe" oninput="updatePreview()">
+                </div>
+                <span class="form-error" id="err-lastName">Last name is required</span>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Email Address <span class="req">*</span></label>
+                <div class="input-wrap"><i class="input-icon fas fa-envelope"></i>
+                  <input class="form-input" id="email" type="email" placeholder="john@example.com" oninput="updatePreview()">
+                </div>
+                <span class="form-error" id="err-email">Valid email is required</span>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Phone Number</label>
+                <div class="input-wrap"><i class="input-icon fas fa-phone"></i>
+                  <input class="form-input" id="phone" type="tel" placeholder="+1 555 0000" oninput="updatePreview()">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- COMPANY INFO -->
+          <div class="form-section">
+            <div class="section-title"><i class="fas fa-building" style="color:var(--teal)"></i>Company Info</div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label">Company Name</label>
+                <div class="input-wrap"><i class="input-icon fas fa-building"></i>
+                  <input class="form-input" id="company" type="text" placeholder="Acme Corp" oninput="updatePreview()">
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Job Title</label>
+                <div class="input-wrap"><i class="input-icon fas fa-briefcase"></i>
+                  <input class="form-input" id="jobTitle" type="text" placeholder="Product Manager">
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Website</label>
+                <div class="input-wrap"><i class="input-icon fas fa-globe"></i>
+                  <input class="form-input" id="website" type="url" placeholder="https://acme.com">
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">LinkedIn</label>
+                <div class="input-wrap"><i class="input-icon fab fa-linkedin"></i>
+                  <input class="form-input" id="linkedin" type="text" placeholder="linkedin.com/in/johndoe">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- QUALIFICATION -->
+          <div class="form-section">
+            <div class="section-title"><i class="fas fa-chart-line" style="color:var(--amber)"></i>Qualification</div>
+
+            <div class="form-grid cols-1" style="gap:20px">
+              <div class="form-group">
+                <label class="form-label">Status <span class="req">*</span></label>
+                <div class="pill-group">
+                  <label class="pill-opt"><input type="radio" name="status" value="new" checked onchange="updatePreview()"><span class="pill-label"><i class="fas fa-star"></i>New</span></label>
+                  <label class="pill-opt"><input type="radio" name="status" value="contacted" onchange="updatePreview()"><span class="pill-label"><i class="fas fa-phone"></i>Contacted</span></label>
+                  <label class="pill-opt"><input type="radio" name="status" value="qualified" onchange="updatePreview()"><span class="pill-label"><i class="fas fa-check"></i>Qualified</span></label>
+                  <label class="pill-opt"><input type="radio" name="status" value="converted" onchange="updatePreview()"><span class="pill-label"><i class="fas fa-trophy"></i>Converted</span></label>
+                  <label class="pill-opt"><input type="radio" name="status" value="lost" onchange="updatePreview()"><span class="pill-label"><i class="fas fa-times"></i>Lost</span></label>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Lead Source <span class="req">*</span></label>
+                <div class="pill-group">
+                  <label class="pill-opt"><input type="radio" name="source" value="Organic" checked onchange="updatePreview()"><span class="pill-label"><i class="fas fa-leaf"></i>Organic</span></label>
+                  <label class="pill-opt"><input type="radio" name="source" value="Referral" onchange="updatePreview()"><span class="pill-label"><i class="fas fa-user-friends"></i>Referral</span></label>
+                  <label class="pill-opt"><input type="radio" name="source" value="Paid Ads" onchange="updatePreview()"><span class="pill-label"><i class="fas fa-ad"></i>Paid Ads</span></label>
+                  <label class="pill-opt"><input type="radio" name="source" value="Cold Outreach" onchange="updatePreview()"><span class="pill-label"><i class="fas fa-paper-plane"></i>Cold Outreach</span></label>
+                  <label class="pill-opt"><input type="radio" name="source" value="Event" onchange="updatePreview()"><span class="pill-label"><i class="fas fa-calendar"></i>Event</span></label>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-grid" style="margin-top:20px">
+              <div class="form-group">
+                <label class="form-label">Deal Value ($)</label>
+                <div class="input-wrap"><i class="input-icon fas fa-dollar-sign"></i>
+                  <input class="form-input" id="dealValue" type="number" placeholder="0" min="0" oninput="updatePreview()">
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Expected Close Date</label>
+                <div class="input-wrap"><i class="input-icon fas fa-calendar"></i>
+                  <input class="form-input" id="closeDate" type="date" oninput="updatePreview()">
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-top:20px">
+              <label class="form-label">Lead Score: <span id="scoreDisplay" style="color:var(--amber);font-weight:700">50</span></label>
+              <div style="padding:4px 0">
+                <input type="range" class="slider" id="scoreSlider" min="0" max="100" value="50" oninput="updateScore(this.value)">
+                <div class="score-labels"><span>0 — Cold</span><span>50 — Warm</span><span>100 — Hot 🔥</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- NOTES & TAGS -->
+          <div class="form-section">
+            <div class="section-title"><i class="fas fa-sticky-note" style="color:var(--green)"></i>Notes &amp; Tags</div>
+            <div class="form-grid cols-1" style="gap:16px">
+              <div class="form-group">
+                <label class="form-label">Tags</label>
+                <div class="tags-input-wrap" id="tagsWrap" onclick="document.getElementById('tagInput').focus()">
+                  <input class="tag-input" id="tagInput" placeholder="Type a tag and press Enter…" onkeydown="handleTag(event)">
+                </div>
+                <span class="form-hint">Press Enter or comma ( , ) to add a tag</span>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Notes</label>
+                <textarea class="form-textarea" id="notes" placeholder="Add notes, context or follow-up reminders about this lead…" oninput="updatePreview()"></textarea>
+              </div>
+            </div>
+          </div>
+
+        </div><!-- /form-body -->
+
+        <div class="form-footer">
+          <a href="all-leads.html" class="btn-cancel"><i class="fas fa-times"></i> Cancel</a>
+          <button class="btn-submit" id="submitBtn" onclick="submitForm()">
+            <i class="fas fa-user-plus"></i> Create Lead
+          </button>
+        </div>
+      </div><!-- /form-card -->
+
+      <!-- SIDE PANEL -->
+      <div>
+        <div class="side-card">
+          <div class="side-card-head">
+            <h3>Live Preview</h3>
+            <p>Updates as you type</p>
+          </div>
+          <div class="side-card-body">
+
+            <!-- Preview card -->
+            <div class="lead-preview">
+              <div class="lp-top">
+                <div class="lp-av" id="lpAv" style="background:linear-gradient(135deg,#7c6af7,#a594ff)">?</div>
+                <div>
+                  <div class="lp-name" id="lpName">Full Name</div>
+                  <div class="lp-email" id="lpEmail">email@example.com</div>
+                </div>
+              </div>
+              <div class="lp-rows">
+                <div class="lp-row"><span class="lp-key">Status</span><span class="lp-val" id="lpStatus">New</span></div>
+                <div class="lp-row"><span class="lp-key">Source</span><span class="lp-val" id="lpSource">Organic</span></div>
+                <div class="lp-row"><span class="lp-key">Company</span><span class="lp-val" id="lpCompany">—</span></div>
+                <div class="lp-row"><span class="lp-key">Score</span><span class="lp-val" id="lpScore" style="color:var(--amber)">50</span></div>
+                <div class="lp-row"><span class="lp-key">Deal Value</span><span class="lp-val" id="lpDeal" style="color:var(--green)">—</span></div>
+              </div>
+            </div>
+
+            <!-- Checklist -->
+            <div>
+              <div style="font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--text2);margin-bottom:12px;text-transform:uppercase;letter-spacing:.8px">Completion</div>
+              <div style="height:4px;background:var(--border);border-radius:10px;overflow:hidden;margin-bottom:12px">
+                <div id="progressBar" style="height:100%;background:var(--accent);border-radius:10px;transition:width .4s ease;width:0%"></div>
+              </div>
+              <div class="checklist">
+                <div class="check-item"><div class="check-dot" id="dot-name"></div><span class="check-label" id="lbl-name">First &amp; last name</span></div>
+                <div class="check-item"><div class="check-dot" id="dot-email"></div><span class="check-label" id="lbl-email">Email address</span></div>
+                <div class="check-item"><div class="check-dot" id="dot-phone"></div><span class="check-label" id="lbl-phone">Phone number</span></div>
+                <div class="check-item"><div class="check-dot" id="dot-company"></div><span class="check-label" id="lbl-company">Company name</span></div>
+                <div class="check-item"><div class="check-dot" id="dot-deal"></div><span class="check-label" id="lbl-deal">Deal value</span></div>
+                <div class="check-item"><div class="check-dot" id="dot-notes"></div><span class="check-label" id="lbl-notes">Notes added</span></div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /form-layout -->
+  </div>
+</main>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <div class="toast-icon s" id="toastIcon"><i class="fas fa-check" id="toastIconEl"></i></div>
+  <div style="flex:1">
+    <div class="toast-title" id="toastTitle">Lead Created!</div>
+    <div class="toast-sub" id="toastSub">Successfully added to pipeline.</div>
+  </div>
+  <button onclick="hideToast()" style="background:none;border:none;color:var(--text2);cursor:pointer;font-size:20px;line-height:1;padding:0;flex-shrink:0">&times;</button>
+</div>
+
+<script>
+// ── STATE ──────────────────────────────────────────────────────
+var selectedColor = 'linear-gradient(135deg,#7c6af7,#a594ff)';
+var tags = [];
+var toastTimer = null;
+
+// ── COLOR PICKER ───────────────────────────────────────────────
+function pickColor(el) {
+  document.querySelectorAll('.av-color').forEach(function(c){ c.classList.remove('selected'); });
+  el.classList.add('selected');
+  selectedColor = el.dataset.color;
+  document.getElementById('avatarPreview').style.background = selectedColor;
+  document.getElementById('lpAv').style.background = selectedColor;
+}
+
+// ── INITIALS ───────────────────────────────────────────────────
+function getInitials() {
+  var f = document.getElementById('firstName').value.trim();
+  var l = document.getElementById('lastName').value.trim();
+  if (!f && !l) return '?';
+  return ((f[0] || '') + (l[0] || '')).toUpperCase();
+}
+
+// ── LIVE PREVIEW ───────────────────────────────────────────────
+function updatePreview() {
+  var f       = document.getElementById('firstName').value.trim();
+  var l       = document.getElementById('lastName').value.trim();
+  var email   = document.getElementById('email').value.trim();
+  var company = document.getElementById('company').value.trim();
+  var deal    = document.getElementById('dealValue').value.trim();
+  var statusEl = document.querySelector('input[name="status"]:checked');
+  var sourceEl = document.querySelector('input[name="source"]:checked');
+  var status  = statusEl ? statusEl.value : 'new';
+  var source  = sourceEl ? sourceEl.value : 'Organic';
+
+  var initials = getInitials();
+  document.getElementById('avatarPreview').textContent = initials;
+  document.getElementById('lpAv').textContent          = initials;
+  document.getElementById('lpName').textContent        = (f || l) ? (f + ' ' + l).trim() : 'Full Name';
+  document.getElementById('lpEmail').textContent       = email || 'email@example.com';
+  document.getElementById('lpCompany').textContent     = company || '—';
+  document.getElementById('lpStatus').textContent      = status.charAt(0).toUpperCase() + status.slice(1);
+  document.getElementById('lpSource').textContent      = source;
+  document.getElementById('lpDeal').textContent        = deal ? '$' + Number(deal).toLocaleString() : '—';
+
+  updateChecklist(f, l, email, company, deal);
+}
+
+// ── SCORE ──────────────────────────────────────────────────────
+function updateScore(v) {
+  v = parseInt(v);
+  var c = 'var(--rose)';
+  if (v >= 80) c = 'var(--green)';
+  else if (v >= 50) c = 'var(--amber)';
+  document.getElementById('scoreDisplay').textContent = v;
+  document.getElementById('scoreDisplay').style.color = c;
+  document.getElementById('lpScore').textContent      = v;
+  document.getElementById('lpScore').style.color      = c;
+}
+
+// ── CHECKLIST ──────────────────────────────────────────────────
+function updateChecklist(f, l, email, company, deal) {
+  var notes = document.getElementById('notes').value.trim();
+  var phone = document.getElementById('phone').value.trim();
+  var checks = {
+    name    : !!(f && l),
+    email   : !!email,
+    phone   : !!phone,
+    company : !!company,
+    deal    : !!deal,
+    notes   : !!notes
+  };
+  var done = 0;
+  Object.keys(checks).forEach(function(k) {
+    var v   = checks[k];
+    var dot = document.getElementById('dot-' + k);
+    var lbl = document.getElementById('lbl-' + k);
+    if (dot) {
+      dot.innerHTML = v ? '<i class="fas fa-check"></i>' : '';
+      dot.className = 'check-dot' + (v ? ' done' : '');
+    }
+    if (lbl) lbl.className = 'check-label' + (v ? ' done' : '');
+    if (v) done++;
+  });
+  document.getElementById('progressBar').style.width = Math.round(done / 6 * 100) + '%';
+}
+
+// ── TAG INPUT ──────────────────────────────────────────────────
+function handleTag(e) {
+  if (e.key === 'Enter' || e.key === ',') {
+    e.preventDefault();
+    var val = e.target.value.replace(',', '').trim();
+    if (val && tags.indexOf(val) === -1) {
+      tags.push(val);
+      renderTags();
+    }
+    e.target.value = '';
+  }
+}
+
+function renderTags() {
+  var wrap  = document.getElementById('tagsWrap');
+  var input = document.getElementById('tagInput');
+  wrap.innerHTML = '';
+  tags.forEach(function(t, i) {
+    var chip = document.createElement('div');
+    chip.className = 'tag-chip';
+    chip.innerHTML = t + '<button type="button" onclick="removeTag(' + i + ')">&times;</button>';
+    wrap.appendChild(chip);
+  });
+  wrap.appendChild(input);
+  input.focus();
+}
+
+function removeTag(i) {
+  tags.splice(i, 1);
+  renderTags();
+}
+
+// ── VALIDATION ─────────────────────────────────────────────────
+function validate() {
+  var ok = true;
+  var rules = [
+    { id: 'firstName', errId: 'err-firstName', check: function(v){ return v.trim().length > 0; } },
+    { id: 'lastName',  errId: 'err-lastName',  check: function(v){ return v.trim().length > 0; } },
+    { id: 'email',     errId: 'err-email',     check: function(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); } }
+  ];
+  rules.forEach(function(r) {
+    var el  = document.getElementById(r.id);
+    var err = document.getElementById(r.errId);
+    if (!r.check(el.value)) {
+      el.classList.add('error');
+      err.classList.add('show');
+      ok = false;
+    } else {
+      el.classList.remove('error');
+      err.classList.remove('show');
+    }
+  });
+  return ok;
+}
+
+
+function submitForm() {
+  if (!validate()) return;
+
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+
+  const statusEl = document.querySelector('input[name="status"]:checked');
+  const sourceEl = document.querySelector('input[name="source"]:checked');
+
+  // FIXED: Names now match the backend snake_case expectations
+  const payload = {
+    first_name: document.getElementById('firstName').value.trim(),
+    last_name: document.getElementById('lastName').value.trim(),
+    email: document.getElementById('email').value.trim(),
+    phone: document.getElementById('phone').value.trim() || null,
+    company: document.getElementById('company').value.trim() || null,
+    job_title: document.getElementById('jobTitle').value.trim() || null,
+    website: document.getElementById('website').value.trim() || null,
+    linkedin: document.getElementById('linkedin').value.trim() || null,
+    notes: document.getElementById('notes').value.trim() || null,
+    deal_value: document.getElementById('dealValue').value || null,
+    close_date: document.getElementById('closeDate').value || null,
+    score: parseInt(document.getElementById('scoreSlider').value),
+    status: statusEl ? statusEl.value : 'new',
+    source: sourceEl ? sourceEl.value : 'Organic',
+    tags: tags.slice(), // This is an array
+    avatar_color: selectedColor
+  };
+
+  fetch('/api/leads', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  })
+  .then(res => res.json())
+  .then(result => {
+    if (!result.success) {
+      throw new Error(result.error || 'Server error');
+    }
+    
+    // Success feedback
+    btn.innerHTML = '<i class="fas fa-check"></i> Lead Saved!';
+    btn.style.background = 'var(--green)';
+    showToast('s', 'Lead Created!', payload.first_name + ' added successfully.');
+    
+    setTimeout(() => {
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fas fa-user-plus"></i> Create Lead';
+      btn.style.background = '';
+      resetForm();
+    }, 2000);
+  })
+  .catch(err => {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fas fa-user-plus"></i> Create Lead';
+    btn.style.background = '';
+    console.error("Submission Error:", err);
+    showToast('e', 'Error', err.message || 'Connection failed.');
+  });
+}
+// ── RESET ──────────────────────────────────────────────────────
+function resetForm() {
+  ['firstName','lastName','email','phone','company','jobTitle','website','linkedin','notes','dealValue','closeDate'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  document.getElementById('scoreSlider').value = 50;
+  updateScore(50);
+  tags = [];
+  renderTags();
+
+  // Reset avatar
+  document.querySelectorAll('.av-color').forEach(function(c){ c.classList.remove('selected'); });
+  var first = document.querySelector('.av-color');
+  if (first) first.classList.add('selected');
+  selectedColor = 'linear-gradient(135deg,#7c6af7,#a594ff)';
+  document.getElementById('avatarPreview').style.background = selectedColor;
+  document.getElementById('lpAv').style.background          = selectedColor;
+
+  // Reset radios
+  var newRadio = document.querySelector('input[name="status"][value="new"]');
+  var orgRadio = document.querySelector('input[name="source"][value="Organic"]');
+  if (newRadio) newRadio.checked = true;
+  if (orgRadio) orgRadio.checked = true;
+
+  updatePreview();
+}
+
+// ── TOAST ──────────────────────────────────────────────────────
+function showToast(type, title, sub) {
+  var toast   = document.getElementById('toast');
+  var icon    = document.getElementById('toastIcon');
+  var iconEl  = document.getElementById('toastIconEl');
+  var titleEl = document.getElementById('toastTitle');
+  var subEl   = document.getElementById('toastSub');
+
+  icon.className  = 'toast-icon ' + type;
+  iconEl.className = type === 'e' ? 'fas fa-times' : 'fas fa-check';
+  titleEl.textContent = title;
+  subEl.textContent   = sub;
+  toast.classList.add('show');
+
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(hideToast, 4500);
+}
+
+function hideToast() {
+  document.getElementById('toast').classList.remove('show');
+}
+</script>
+</body>
+</html>

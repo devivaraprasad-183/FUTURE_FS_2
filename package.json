@@ -1,0 +1,20 @@
+{
+  "name": "crm-pro-backend",
+  "version": "1.0.0",
+  "description": "CRM Pro - Node.js + MySQL backend",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "dependencies": {
+    "body-parser": "^1.20.4",
+    "cors": "^2.8.6",
+    "dotenv": "^16.6.1",
+    "express": "^4.22.1",
+    "mysql2": "^3.19.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2"
+  }
+}

@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CRM Pro — Settings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0a0f;--bg2:#0f0f17;--bg3:#141420;
+  --surface:#1a1a28;--surface2:#202035;
+  --border:rgba(255,255,255,0.06);--border2:rgba(255,255,255,0.1);
+  --text:#f0f0f8;--text2:#8888aa;
+  --accent:#7c6af7;--accent2:#a594ff;--accent-glow:rgba(124,106,247,0.25);
+  --teal:#2dd4bf;--rose:#f43f6a;--amber:#fbbf24;--green:#34d399;
+  --sidebar-w:240px;
+}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:.4}
+.layout{display:flex;min-height:100vh}
+
+/* SIDEBAR */
+.sidebar{width:var(--sidebar-w);background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;z-index:100}
+.sidebar-top{padding:28px 20px 20px;border-bottom:1px solid var(--border)}
+.logo-wrap{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo-icon{width:36px;height:36px;background:var(--accent);border-radius:10px;display:grid;place-items:center;box-shadow:0 0 20px var(--accent-glow)}
+.logo-icon svg{width:18px;height:18px;color:#fff}
+.logo-name{font-family:'Syne',sans-serif;font-weight:800;font-size:17px;letter-spacing:-.3px;color:var(--text)}
+.logo-badge{font-size:9px;font-weight:600;background:var(--accent);color:#fff;padding:2px 6px;border-radius:20px;letter-spacing:.5px;margin-left:auto}
+.nav{flex:1;padding:16px 12px;overflow-y:auto}
+.nav-label{font-size:10px;font-weight:600;letter-spacing:1.2px;color:var(--text2);text-transform:uppercase;padding:8px 8px 6px;margin-top:8px}
+.nav-item{list-style:none;margin-bottom:2px}
+.nav-link{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:var(--text2);text-decoration:none;font-size:13.5px;font-weight:500;transition:all .2s;position:relative;overflow:hidden}
+.nav-link:hover{color:var(--text);background:var(--surface)}
+.nav-link.active{color:var(--accent2);background:rgba(124,106,247,.12)}
+.nav-link.active::before{content:'';position:absolute;left:0;top:20%;bottom:20%;width:3px;background:var(--accent);border-radius:0 3px 3px 0}
+.nav-link i{width:16px;text-align:center;font-size:13px}
+.nav-pill{margin-left:auto;font-size:10px;font-weight:700;background:var(--rose);color:#fff;padding:2px 7px;border-radius:20px;min-width:20px;text-align:center}
+.nav-pill.green{background:var(--green);color:#0a0a0f}
+.sidebar-footer{padding:12px;border-top:1px solid var(--border)}
+.user-card{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;background:var(--surface);cursor:pointer;transition:background .2s}
+.user-card:hover{background:var(--surface2)}
+.user-av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--teal));display:grid;place-items:center;font-family:'Syne',sans-serif;font-size:13px;font-weight:800;color:#fff;flex-shrink:0}
+.user-name2{font-size:13px;font-weight:600;color:var(--text);display:block}
+.user-role2{font-size:11px;color:var(--text2)}
+
+/* MAIN */
+.main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;min-height:100vh}
+.topbar{height:64px;background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;padding:0 28px;position:sticky;top:0;z-index:50}
+.topbar-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:var(--text);letter-spacing:-.2px}
+.topbar-breadcrumb{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text2)}
+.topbar-breadcrumb a{color:var(--text2);text-decoration:none}
+.topbar-breadcrumb a:hover{color:var(--text)}
+.topbar-breadcrumb span:last-child{color:var(--text);font-weight:500}
+.topbar-sep{opacity:.3}
+.topbar-actions{margin-left:auto;display:flex;align-items:center;gap:8px}
+.icon-btn{width:36px;height:36px;border-radius:10px;border:1px solid var(--border2);background:var(--surface);color:var(--text2);cursor:pointer;display:grid;place-items:center;font-size:13px;transition:all .2s;position:relative}
+.icon-btn:hover{background:var(--surface2);color:var(--text)}
+.notif-dot{position:absolute;top:7px;right:7px;width:7px;height:7px;background:var(--rose);border-radius:50%;border:1.5px solid var(--bg2)}
+.content{padding:28px;flex:1}
+
+/* PAGE HEADER */
+.page-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:28px;animation:fadeUp .5s ease both}
+.page-header h1{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;letter-spacing:-.5px;line-height:1.2}
+.page-header p{font-size:13px;color:var(--text2);margin-top:4px}
+.save-btn{display:flex;align-items:center;gap:8px;background:var(--accent);color:#fff;border:none;padding:10px 20px;border-radius:10px;font-size:13px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .2s;box-shadow:0 4px 16px var(--accent-glow)}
+.save-btn:hover{transform:translateY(-1px);box-shadow:0 8px 24px var(--accent-glow)}
+
+/* SETTINGS LAYOUT */
+.settings-layout{display:grid;grid-template-columns:220px 1fr;gap:24px;align-items:start;animation:fadeUp .5s ease both .05s}
+
+/* SETTINGS NAV */
+.settings-nav{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;position:sticky;top:88px}
+.snav-head{padding:16px 18px;border-bottom:1px solid var(--border);font-family:'Syne',sans-serif;font-size:12px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--text2)}
+.snav-item{display:flex;align-items:center;gap:10px;padding:11px 18px;color:var(--text2);cursor:pointer;transition:all .2s;border-left:2px solid transparent;font-size:13px;font-weight:500}
+.snav-item:hover{color:var(--text);background:var(--bg3)}
+.snav-item.active{color:var(--accent2);background:rgba(124,106,247,.08);border-left-color:var(--accent)}
+.snav-item i{width:16px;text-align:center;font-size:12px}
+.snav-sep{height:1px;background:var(--border);margin:4px 0}
+.snav-item.danger{color:var(--rose)}
+.snav-item.danger:hover{background:rgba(244,63,106,.06)}
+
+/* SETTINGS PANELS */
+.settings-panel{display:none}
+.settings-panel.active{display:flex;flex-direction:column;gap:20px}
+
+/* SECTION CARD */
+.sec-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.sec-head{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px}
+.sec-head-icon{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-size:14px;flex-shrink:0}
+.sh-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:700}
+.sh-sub{font-size:12px;color:var(--text2);margin-top:2px}
+.sec-body{padding:24px}
+
+/* Profile section */
+.profile-top{display:flex;align-items:center;gap:20px;margin-bottom:24px}
+.profile-av-wrap{position:relative;cursor:pointer}
+.profile-av{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--teal));display:grid;place-items:center;font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:#fff;border:3px solid var(--border2);transition:all .2s}
+.profile-av-wrap:hover .profile-av{border-color:var(--accent)}
+.av-edit-btn{position:absolute;bottom:0;right:0;width:26px;height:26px;border-radius:50%;background:var(--accent);display:grid;place-items:center;font-size:10px;color:#fff;border:2px solid var(--bg2)}
+.profile-meta h3{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;letter-spacing:-.3px}
+.profile-meta p{font-size:13px;color:var(--text2);margin-top:3px}
+.profile-meta .role-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(124,106,247,.12);color:var(--accent2);border-radius:20px;font-size:11px;font-weight:700;padding:3px 10px;margin-top:8px}
+
+/* Form rows */
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.form-row.cols-1{grid-template-columns:1fr}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-label{font-size:12px;font-weight:600;color:var(--text2);letter-spacing:.3px}
+.form-input,.form-select,.form-textarea{background:var(--bg3);border:1px solid var(--border2);border-radius:10px;color:var(--text);padding:10px 14px;font-size:13.5px;font-family:'DM Sans',sans-serif;outline:none;transition:all .2s;width:100%}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow);background:var(--surface)}
+.form-input::placeholder,.form-textarea::placeholder{color:var(--text2)}
+.form-select{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238888aa' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:34px}
+.form-textarea{resize:vertical;min-height:80px;line-height:1.6}
+.input-wrap{position:relative}
+.input-icon{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--text2);font-size:12px;pointer-events:none}
+.input-wrap .form-input{padding-left:36px}
+
+/* Toggle switch */
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--border)}
+.toggle-row:last-child{border-bottom:none;padding-bottom:0}
+.toggle-info h4{font-size:13.5px;font-weight:600}
+.toggle-info p{font-size:12px;color:var(--text2);margin-top:2px}
+.toggle-switch{position:relative;width:44px;height:24px;flex-shrink:0}
+.toggle-switch input{opacity:0;width:0;height:0}
+.toggle-track{position:absolute;inset:0;background:var(--surface2);border-radius:20px;cursor:pointer;transition:all .25s;border:1px solid var(--border2)}
+.toggle-track::after{content:'';position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:var(--text2);transition:all .25s}
+.toggle-switch input:checked+.toggle-track{background:var(--accent);border-color:var(--accent)}
+.toggle-switch input:checked+.toggle-track::after{transform:translateX(20px);background:#fff}
+
+/* Plan card */
+.plan-card{background:var(--bg3);border:1px solid var(--border2);border-radius:12px;padding:18px 20px;display:flex;align-items:center;gap:16px}
+.plan-badge{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,var(--accent),var(--teal));color:#fff;border-radius:8px;font-size:11px;font-weight:700;padding:5px 12px;letter-spacing:.3px}
+.plan-info{flex:1}
+.plan-name{font-family:'Syne',sans-serif;font-size:16px;font-weight:800}
+.plan-sub{font-size:12.5px;color:var(--text2);margin-top:3px}
+.plan-price{font-family:'Syne',sans-serif;font-size:28px;font-weight:900;letter-spacing:-1px;color:var(--accent2)}
+.plan-price span{font-size:13px;font-weight:400;color:var(--text2);letter-spacing:0}
+.upgrade-btn{background:linear-gradient(135deg,var(--accent),var(--teal));border:none;color:#fff;padding:9px 20px;border-radius:10px;font-size:13px;font-weight:700;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .2s;white-space:nowrap}
+.upgrade-btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px var(--accent-glow)}
+
+/* Usage bars */
+.usage-item{margin-bottom:16px}
+.usage-item:last-child{margin-bottom:0}
+.usage-head{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:7px}
+.usage-key{font-weight:500}
+.usage-val{color:var(--text2);font-size:12px}
+.usage-bar{height:6px;background:var(--border2);border-radius:10px;overflow:hidden}
+.usage-fill{height:100%;border-radius:10px;transition:width 1s cubic-bezier(.4,0,.2,1)}
+
+/* Integration cards */
+.integrations-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.integ-card{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:16px;display:flex;align-items:center;gap:14px;transition:all .2s;cursor:pointer}
+.integ-card:hover{border-color:var(--border2);background:var(--surface2)}
+.integ-icon{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-size:18px;flex-shrink:0}
+.integ-name{font-size:13.5px;font-weight:600}
+.integ-status{font-size:11.5px;margin-top:2px}
+.integ-status.connected{color:var(--green)}
+.integ-status.disconnected{color:var(--text2)}
+.integ-action{margin-left:auto;flex-shrink:0}
+.integ-btn{padding:5px 12px;border-radius:7px;font-size:11.5px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .15s;border:1px solid}
+.integ-btn.con{background:rgba(52,211,153,.1);border-color:rgba(52,211,153,.25);color:var(--green)}
+.integ-btn.dis{background:var(--surface2);border-color:var(--border2);color:var(--text2)}
+.integ-btn.dis:hover{background:rgba(124,106,247,.12);border-color:var(--accent);color:var(--accent2)}
+
+/* Password strength */
+.pass-strength{margin-top:8px}
+.ps-bar{height:4px;background:var(--border);border-radius:10px;overflow:hidden;display:flex;gap:3px}
+.ps-seg{flex:1;border-radius:10px;background:var(--border2);transition:background .3s}
+.ps-seg.filled.weak{background:var(--rose)}
+.ps-seg.filled.fair{background:var(--amber)}
+.ps-seg.filled.good{background:var(--teal)}
+.ps-seg.filled.strong{background:var(--green)}
+.ps-label{font-size:11px;color:var(--text2);margin-top:5px}
+
+/* API Key */
+.api-key-wrap{display:flex;align-items:center;gap:8px}
+.api-key-display{flex:1;background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:10px 14px;font-size:13px;font-family:monospace;color:var(--text2);letter-spacing:.5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.api-copy-btn{padding:10px 16px;border-radius:10px;border:1px solid var(--border2);background:var(--surface2);color:var(--text2);cursor:pointer;font-size:12px;font-family:'DM Sans',sans-serif;font-weight:600;transition:all .2s;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.api-copy-btn:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* Danger zone */
+.danger-item{display:flex;align-items:center;justify-content:space-between;padding:16px 0;border-bottom:1px solid var(--border)}
+.danger-item:last-child{border-bottom:none;padding-bottom:0}
+.danger-info h4{font-size:13.5px;font-weight:600}
+.danger-info p{font-size:12px;color:var(--text2);margin-top:2px}
+.danger-btn{padding:8px 16px;border-radius:8px;font-size:12.5px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;border:1px solid rgba(244,63,106,.3);background:rgba(244,63,106,.08);color:var(--rose);transition:all .2s;white-space:nowrap}
+.danger-btn:hover{background:rgba(244,63,106,.18);border-color:var(--rose)}
+
+/* Toast */
+.toast{position:fixed;bottom:28px;right:28px;background:var(--surface2);border:1px solid var(--border2);border-radius:14px;padding:14px 20px;display:flex;align-items:center;gap:14px;font-size:13px;font-weight:500;box-shadow:0 16px 48px rgba(0,0,0,.5);z-index:1000;transform:translateY(80px);opacity:0;transition:all .35s cubic-bezier(.4,0,.2,1)}
+.toast.show{transform:translateY(0);opacity:1}
+.toast-icon{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:13px;flex-shrink:0;background:rgba(52,211,153,.15);color:var(--green)}
+
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);z-index:200;display:none;place-items:center}
+.modal-overlay.show{display:grid}
+.modal{background:var(--surface);border:1px solid var(--border2);border-radius:20px;padding:32px;width:400px;max-width:90vw;animation:fadeUp .3s ease both}
+.modal h3{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;margin-bottom:8px}
+.modal p{font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:24px}
+.modal-btns{display:flex;gap:10px;justify-content:flex-end}
+.modal-cancel{padding:10px 20px;border-radius:10px;border:1px solid var(--border2);background:none;color:var(--text2);cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;transition:all .2s}
+.modal-cancel:hover{background:var(--surface2);color:var(--text)}
+.modal-confirm{padding:10px 20px;border-radius:10px;border:none;background:var(--rose);color:#fff;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;transition:all .2s}
+.modal-confirm:hover{background:#e02257}
+
+/* Logout confirm */
+.logout-modal .modal-confirm{background:var(--accent)}
+.logout-modal .modal-confirm:hover{background:#6b5be0}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--surface2);border-radius:10px}
+@media(max-width:900px){.sidebar{transform:translateX(-100%)}.main{margin-left:0}.settings-layout{grid-template-columns:1fr}.settings-nav{position:relative;top:0}}
+@media(max-width:600px){.form-row{grid-template-columns:1fr}.integrations-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-top">
+    <a class="logo-wrap" href="dashboard.html">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+      </div>
+      <span class="logo-name">CRM </span>
+      <span class="logo-badge">DVP</span>
+    </a>
+  </div>
+  <nav class="nav">
+    <div class="nav-label">Overview</div>
+    <ul>
+      <li class="nav-item"><a href="dashboard.html" class="nav-link"><i class="fas fa-th-large"></i><span>Dashboard</span></a></li>
+      <li class="nav-item"><a href="dashboard.html" class="nav-link"><i class="fas fa-chart-bar"></i><span>Analytics</span></a></li>
+    </ul>
+    <div class="nav-label">Leads</div>
+    <ul>
+      <li class="nav-item"><a href="all-leads.html" class="nav-link"><i class="fas fa-users"></i><span>All Leads</span><span class="nav-pill green">248</span></a></li>
+      <li class="nav-item"><a href="add-lead.html" class="nav-link"><i class="fas fa-user-plus"></i><span>Add Lead</span></a></li>
+      <!-- <li class="nav-item"><a href="#" class="nav-link"><i class="fas fa-filter"></i><span>Pipeline</span><span class="nav-pill">7</span></a></li> -->
+      <!-- <li class="nav-item"><a href="#" class="nav-link"><i class="fas fa-tasks"></i><span>Tasks</span></a></li> -->
+    </ul>
+    <div class="nav-label">Account</div>
+    <ul>
+      <li class="nav-item"><a href="settings.html" class="nav-link active"><i class="fas fa-cog"></i><span>Settings</span></a></li>
+      <li class="nav-item"><a href="login.html" class="nav-link" onclick="showLogoutModal(event)"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a></li>
+    </ul>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-card">
+      <div class="user-av">DP</div>
+      <div><span class="user-name2">Devi Vara Prasad</span><span class="user-role2">Administrator</span></div>
+      <i class="fas fa-ellipsis" style="margin-left:auto;color:var(--text2);font-size:13px"></i>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <header class="topbar">
+    <div>
+      <div class="topbar-title">Settings</div>
+      <div class="topbar-breadcrumb">
+        <a href="mainpage.html">Home</a><span class="topbar-sep">/</span><span>Settings</span>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button class="icon-btn"><i class="fas fa-bell"></i><span class="notif-dot"></span></button>
+      <button class="save-btn" onclick="saveSettings()"><i class="fas fa-save"></i> Save Changes</button>
+    </div>
+  </header>
+
+  <div class="content">
+    <div class="page-header">
+      <div><h1>Settings</h1><p>Manage your account preferences, security and integrations.</p></div>
+    </div>
+
+    <div class="settings-layout">
+      <!-- SETTINGS NAV -->
+      <div class="settings-nav">
+        <div class="snav-head">Preferences</div>
+        <div class="snav-item active" onclick="switchTab(this,'profile')"><i class="fas fa-user"></i>Profile</div>
+        <!-- <div class="snav-item" onclick="switchTab(this,'notifications')"><i class="fas fa-bell"></i>Notifications</div> -->
+        <div class="snav-item" onclick="switchTab(this,'appearance')"><i class="fas fa-palette"></i>Appearance</div>
+        <div class="snav-sep"></div>
+        <div class="snav-head" style="padding-top:8px">System</div>
+        <!-- <div class="snav-item" onclick="switchTab(this,'security')"><i class="fas fa-shield-alt"></i>Security</div> -->
+        <!-- <div class="snav-item" onclick="switchTab(this,'billing')"><i class="fas fa-credit-card"></i>Billing & Plan</div> -->
+        <div class="snav-item" onclick="switchTab(this,'integrations')"><i class="fas fa-plug"></i>Integrations</div>
+        <!-- <div class="snav-item" onclick="switchTab(this,'api')"><i class="fas fa-code"></i>API & Webhooks</div> -->
+        <div class="snav-sep"></div>
+        <div class="snav-item danger" onclick="switchTab(this,'danger')"><i class="fas fa-exclamation-triangle"></i>Danger Zone</div>
+      </div>
+
+      <!-- PANELS -->
+      <div id="panels">
+
+        <!-- PROFILE -->
+        <div class="settings-panel active" id="panel-profile">
+          <div class="sec-card">
+            <div class="sec-head">
+              <div class="sec-head-icon" style="background:rgba(124,106,247,.15);color:var(--accent2)"><i class="fas fa-user"></i></div>
+              <div><div class="sh-title">Profile Information</div><div class="sh-sub">Update your personal details and public profile</div></div>
+            </div>
+            <div class="sec-body">
+              <div class="profile-top">
+                <div class="profile-av-wrap">
+                  <div class="profile-av" id="profileAv">AU</div>
+                  <div class="av-edit-btn"><i class="fas fa-camera"></i></div>
+                </div>
+                <div class="profile-meta">
+                  <h3 id="profileName">yarramsetti Devi Vara Prasad</h3>
+                  <p id="profileEmail">devivaraprasad@crmpro.io</p>
+                  <span class="role-badge"><i class="fas fa-shield-alt"></i>Administrator</span>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group"><label class="form-label">First Name</label><input class="form-input" id="pFirstName" value="Devi Vara Prasad" oninput="updateProfilePreview()"></div>
+                <div class="form-group"><label class="form-label">Last Name</label><input class="form-input" id="pLastName" value="yarramsetti" oninput="updateProfilePreview()"></div>
+              </div>
+              <div class="form-row">
+                <div class="form-group"><label class="form-label">Email Address</label><div class="input-wrap"><i class="input-icon fas fa-envelope"></i><input class="form-input" id="pEmail" type="email" value="devivaraprasad1350mcrmpro.io" oninput="updateProfilePreview()"></div></div>
+                <div class="form-group"><label class="form-label">Phone</label><div class="input-wrap"><i class="input-icon fas fa-phone"></i><input class="form-input" type="tel" value="+91 934 6586 277"></div></div>
+              </div>
+              <div class="form-row">
+                <div class="form-group"><label class="form-label">Job Title</label><input class="form-input" value="Administrator"></div>
+                <div class="form-group"><label class="form-label">Department</label><select class="form-select"><option>Sales</option><option selected>Management</option><option>Marketing</option><option>Customer Success</option></select></div>
+              </div>
+              <div class="form-row cols-1">
+                <div class="form-group"><label class="form-label">Bio</label><textarea class="form-textarea" placeholder="Tell your team a bit about yourself…">Managing CRM Pro for the entire sales team since 2023.</textarea></div>
+              </div>
+              <div class="form-row">
+                <div class="form-group"><label class="form-label">Timezone</label><select class="form-select"><option>UTC-8 (Pacific)</option><option>UTC-5 (Eastern)</option><option selected>UTC+0 (London)</option><option>UTC+5:30 (India)</option></select></div>
+                <div class="form-group"><label class="form-label">Language</label><select class="form-select"><option selected>English (US)</option><option>English (UK)</option><option>Spanish</option><option>French</option></select></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      
+
+        <!-- APPEARANCE -->
+        <div class="settings-panel" id="panel-appearance">
+          <div class="sec-card">
+            <div class="sec-head">
+              <div class="sec-head-icon" style="background:rgba(124,106,247,.15);color:var(--accent2)"><i class="fas fa-palette"></i></div>
+              <div><div class="sh-title">Appearance</div><div class="sh-sub">Customize how CRM Pro looks for you</div></div>
+            </div>
+            <div class="sec-body">
+              <div class="form-group" style="margin-bottom:20px">
+                <label class="form-label">Theme</label>
+                <div style="display:flex;gap:10px;margin-top:4px">
+                  <div onclick="pickTheme(this,'dark')" style="flex:1;background:var(--bg3);border:2px solid var(--accent);border-radius:12px;padding:14px;cursor:pointer;text-align:center;transition:all .2s" id="theme-dark">
+                    <div style="width:100%;height:36px;background:linear-gradient(135deg,#0a0a0f,#1a1a28);border-radius:8px;margin-bottom:8px"></div>
+                    <div style="font-size:13px;font-weight:600">Dark</div>
+                    <div style="font-size:11px;color:var(--accent2);margin-top:2px">✓ Active</div>
+                  </div>
+                  <div onclick="pickTheme(this,'light')" style="flex:1;background:var(--bg3);border:2px solid var(--border2);border-radius:12px;padding:14px;cursor:pointer;text-align:center;transition:all .2s" id="theme-light">
+                    <div style="width:100%;height:36px;background:linear-gradient(135deg,#f9f9f6,#e8e4dc);border-radius:8px;margin-bottom:8px"></div>
+                    <div style="font-size:13px;font-weight:600">Light</div>
+                    <div style="font-size:11px;color:var(--text2);margin-top:2px">Coming soon</div>
+                  </div>
+                  <div onclick="pickTheme(this,'system')" style="flex:1;background:var(--bg3);border:2px solid var(--border2);border-radius:12px;padding:14px;cursor:pointer;text-align:center;transition:all .2s" id="theme-system">
+                    <div style="width:100%;height:36px;background:linear-gradient(135deg,#0a0a0f 50%,#f9f9f6 50%);border-radius:8px;margin-bottom:8px"></div>
+                    <div style="font-size:13px;font-weight:600">System</div>
+                    <div style="font-size:11px;color:var(--text2);margin-top:2px">Coming soon</div>
+                  </div>
+                </div>
+              </div>
+              <div class="form-group" style="margin-bottom:20px">
+                <label class="form-label">Accent Color</label>
+                <div style="display:flex;gap:10px;margin-top:6px;flex-wrap:wrap" id="accentPicker">
+                  <div class="av-color selected" style="width:32px;height:32px;border-radius:50%;background:#7c6af7;cursor:pointer;border:2px solid transparent;transition:all .2s" data-accent="#7c6af7" onclick="pickAccent(this)"></div>
+                  <div class="av-color" style="width:32px;height:32px;border-radius:50%;background:#2dd4bf;cursor:pointer;border:2px solid transparent;transition:all .2s" data-accent="#2dd4bf" onclick="pickAccent(this)"></div>
+                  <div class="av-color" style="width:32px;height:32px;border-radius:50%;background:#f43f6a;cursor:pointer;border:2px solid transparent;transition:all .2s" data-accent="#f43f6a" onclick="pickAccent(this)"></div>
+                  <div class="av-color" style="width:32px;height:32px;border-radius:50%;background:#fbbf24;cursor:pointer;border:2px solid transparent;transition:all .2s" data-accent="#fbbf24" onclick="pickAccent(this)"></div>
+                  <div class="av-color" style="width:32px;height:32px;border-radius:50%;background:#34d399;cursor:pointer;border:2px solid transparent;transition:all .2s" data-accent="#34d399" onclick="pickAccent(this)"></div>
+                  <div class="av-color" style="width:32px;height:32px;border-radius:50%;background:#fb923c;cursor:pointer;border:2px solid transparent;transition:all .2s" data-accent="#fb923c" onclick="pickAccent(this)"></div>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group"><label class="form-label">Font Size</label><select class="form-select"><option>Small</option><option selected>Medium</option><option>Large</option></select></div>
+                <div class="form-group"><label class="form-label">Sidebar Style</label><select class="form-select"><option selected>Expanded</option><option>Compact</option><option>Icon only</option></select></div>
+              </div>
+              <div class="toggle-row"><div class="toggle-info"><h4>Reduce Motion</h4><p>Minimize animations for accessibility</p></div><label class="toggle-switch"><input type="checkbox"><div class="toggle-track"></div></label></div>
+              <div class="toggle-row"><div class="toggle-info"><h4>Dense Layout</h4><p>More content, less padding throughout</p></div><label class="toggle-switch"><input type="checkbox"><div class="toggle-track"></div></label></div>
+            </div>
+          </div>
+        </div>
+
+
+        <!-- INTEGRATIONS -->
+        <div class="settings-panel" id="panel-integrations">
+          <div class="sec-card">
+            <div class="sec-head">
+              <div class="sec-head-icon" style="background:rgba(45,212,191,.12);color:var(--teal)"><i class="fas fa-plug"></i></div>
+              <div><div class="sh-title">Integrations</div><div class="sh-sub">Connect your favourite tools to CRM Pro</div></div>
+            </div>
+            <div class="sec-body">
+              <div class="integrations-grid">
+                <div class="integ-card">
+                  <div class="integ-icon" style="background:#e8f0fe"><i class="fab fa-google" style="color:#4285f4"></i></div>
+                  <div><div class="integ-name">Google Workspace</div><div class="integ-status connected"><i class="fas fa-circle" style="font-size:8px"></i> Connected</div></div>
+                  <div class="integ-action"><button class="integ-btn con">Connected</button></div>
+                </div>
+                <div class="integ-card">
+                  <div class="integ-icon" style="background:#f3f0fb"><i class="fab fa-slack" style="color:#4a154b"></i></div>
+                  <div><div class="integ-name">Slack</div><div class="integ-status connected"><i class="fas fa-circle" style="font-size:8px"></i> Connected</div></div>
+                  <div class="integ-action"><button class="integ-btn con">Connected</button></div>
+                </div>
+                <div class="integ-card">
+                  <div class="integ-icon" style="background:#e6f4ea"><i class="fas fa-envelope" style="color:#0f9d58"></i></div>
+                  <div><div class="integ-name">Mailchimp</div><div class="integ-status disconnected">Not connected</div></div>
+                  <div class="integ-action"><button class="integ-btn dis">Connect</button></div>
+                </div>
+                <div class="integ-card">
+                  <div class="integ-icon" style="background:#fff3e0"><i class="fas fa-bolt" style="color:#ff6900"></i></div>
+                  <div><div class="integ-name">Zapier</div><div class="integ-status disconnected">Not connected</div></div>
+                  <div class="integ-action"><button class="integ-btn dis">Connect</button></div>
+                </div>
+                <div class="integ-card">
+                  <div class="integ-icon" style="background:#e3f6fc"><i class="fab fa-salesforce" style="color:#00a1e0"></i></div>
+                  <div><div class="integ-name">Salesforce</div><div class="integ-status disconnected">Not connected</div></div>
+                  <div class="integ-action"><button class="integ-btn dis">Connect</button></div>
+                </div>
+                <div class="integ-card">
+                  <div class="integ-icon" style="background:#f0f4ff"><i class="fab fa-stripe" style="color:#635bff"></i></div>
+                  <div><div class="integ-name">Stripe</div><div class="integ-status disconnected">Not connected</div></div>
+                  <div class="integ-action"><button class="integ-btn dis">Connect</button></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+
+        <!-- DANGER ZONE -->
+        <div class="settings-panel" id="panel-danger">
+          <div class="sec-card" style="border-color:rgba(244,63,106,.2)">
+            <div class="sec-head" style="border-color:rgba(244,63,106,.15)">
+              <div class="sec-head-icon" style="background:rgba(244,63,106,.12);color:var(--rose)"><i class="fas fa-exclamation-triangle"></i></div>
+              <div><div class="sh-title" style="color:var(--rose)">Danger Zone</div><div class="sh-sub">Irreversible actions — proceed with caution</div></div>
+            </div>
+            <div class="sec-body">
+              <!-- <div class="danger-item">
+                <div class="danger-info"><h4>Export All Data</h4><p>Download a full CSV export of all your leads and activity</p></div>
+                <button class="danger-btn" style="color:var(--amber);border-color:rgba(251,191,36,.3);background:rgba(251,191,36,.08)"><i class="fas fa-download"></i> Export</button>
+              </div> -->
+              <div class="danger-item">
+                <div class="danger-info"><h4>Clear All Leads</h4><p>Permanently remove all leads from your account. This cannot be undone.</p></div>
+                <button class="danger-btn" onclick="document.getElementById('clearModal').classList.add('show')"><i class="fas fa-trash"></i> Clear Leads</button>
+              </div>
+              <div class="danger-item">
+                <div class="danger-info"><h4>Delete Account</h4><p>Permanently delete your CRM Pro account and all associated data</p></div>
+                <button class="danger-btn" onclick="document.getElementById('deleteModal').classList.add('show')"><i class="fas fa-times-circle"></i> Delete Account</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /panels -->
+    </div><!-- /settings-layout -->
+  </div>
+</main>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <div class="toast-icon"><i class="fas fa-check"></i></div>
+  <div><strong id="toastTitle">Saved!</strong><div style="font-size:12px;color:var(--text2);margin-top:1px" id="toastSub">Your changes have been saved.</div></div>
+</div>
+
+<!-- LOGOUT MODAL -->
+<div class="modal-overlay logout-modal" id="logoutModal">
+  <div class="modal">
+    <div style="width:48px;height:48px;border-radius:14px;background:rgba(124,106,247,.15);display:grid;place-items:center;font-size:20px;color:var(--accent2);margin-bottom:20px"><i class="fas fa-sign-out-alt"></i></div>
+    <h3>Sign out?</h3>
+    <p>You'll be redirected to the login page. Any unsaved changes will be lost.</p>
+    <div class="modal-btns">
+      <button class="modal-cancel" onclick="document.getElementById('logoutModal').classList.remove('show')">Cancel</button>
+      <button class="modal-confirm" onclick="doLogout()"><i class="fas fa-sign-out-alt"></i> Sign Out</button>
+    </div>
+  </div>
+</div>
+
+<!-- CLEAR LEADS MODAL -->
+<div class="modal-overlay" id="clearModal">
+  <div class="modal">
+    <div style="width:48px;height:48px;border-radius:14px;background:rgba(244,63,106,.12);display:grid;place-items:center;font-size:20px;color:var(--rose);margin-bottom:20px"><i class="fas fa-trash"></i></div>
+    <h3>Clear all leads?</h3>
+    <p>This will permanently delete all 248 leads from your account. This action <strong>cannot be undone</strong>.</p>
+    <div class="modal-btns">
+      <button class="modal-cancel" onclick="document.getElementById('clearModal').classList.remove('show')">Cancel</button>
+      <button class="modal-confirm" onclick="document.getElementById('clearModal').classList.remove('show');showToastMsg('Leads cleared','All lead data has been permanently removed.')">Clear All Leads</button>
+    </div>
+  </div>
+</div>
+
+<!-- DELETE ACCOUNT MODAL -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="modal">
+    <div style="width:48px;height:48px;border-radius:14px;background:rgba(244,63,106,.12);display:grid;place-items:center;font-size:20px;color:var(--rose);margin-bottom:20px"><i class="fas fa-times-circle"></i></div>
+    <h3>Delete your account?</h3>
+    <p>Your account and all associated data will be permanently destroyed. This <strong>cannot be undone</strong>. There is no going back.</p>
+    <div class="modal-btns">
+      <button class="modal-cancel" onclick="document.getElementById('deleteModal').classList.remove('show')">Cancel, keep my account</button>
+      <button class="modal-confirm" onclick="document.getElementById('deleteModal').classList.remove('show')">Yes, delete forever</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Tab switching
+function switchTab(el, panelId){
+  document.querySelectorAll('.snav-item').forEach(i=>i.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.settings-panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-'+panelId).classList.add('active');
+  // Animate usage bars on billing panel
+  if(panelId==='billing'){
+    setTimeout(()=>{
+      document.querySelectorAll('.usage-fill').forEach(b=>{b.style.transition='width 1s cubic-bezier(.4,0,.2,1)';b.style.width=b.dataset.w});
+    },100);
+  }
+}
+
+// Profile preview
+function updateProfilePreview(){
+  const f=document.getElementById('pFirstName').value.trim();
+  const l=document.getElementById('pLastName').value.trim();
+  const e=document.getElementById('pEmail').value.trim();
+  const initials=((f[0]||'')+(l[0]||'')).toUpperCase()||'?';
+  document.getElementById('profileAv').textContent=initials;
+  document.getElementById('profileName').textContent=`${f} ${l}`.trim()||'Your Name';
+  document.getElementById('profileEmail').textContent=e||'your@email.com';
+}
+
+// Password strength
+function checkStrength(v){
+  const segs=[document.getElementById('ps1'),document.getElementById('ps2'),document.getElementById('ps3'),document.getElementById('ps4')];
+  const label=document.getElementById('psLabel');
+  segs.forEach(s=>{s.className='ps-seg'});
+  if(!v){label.textContent='Enter a password';return}
+  let score=0;
+  if(v.length>=8)score++;
+  if(/[A-Z]/.test(v))score++;
+  if(/[0-9]/.test(v))score++;
+  if(/[^A-Za-z0-9]/.test(v))score++;
+  const classes=['weak','fair','good','strong'];
+  const labels=['Weak','Fair','Good','Strong 💪'];
+  for(let i=0;i<score;i++){segs[i].className=`ps-seg filled ${classes[score-1]}`}
+  label.textContent=labels[score-1]||'Too short';
+}
+
+// Appearance pickers
+function pickTheme(el,name){
+  document.querySelectorAll('[id^="theme-"]').forEach(t=>{t.style.borderColor='var(--border2)'});
+  el.style.borderColor='var(--accent)';
+  if(name!=='dark') showToastMsg('Coming Soon','Light and System themes are on the roadmap!');
+}
+
+function pickAccent(el){
+  document.querySelectorAll('#accentPicker .av-color').forEach(c=>c.style.border='2px solid transparent');
+  el.style.border='2px solid #fff';
+  document.documentElement.style.setProperty('--accent',el.dataset.accent);
+  showToastMsg('Accent updated','Color preview applied — save to keep it.');
+}
+
+// API key toggle
+let apiVisible=false;
+function toggleApiKey(){
+  apiVisible=!apiVisible;
+  document.getElementById('apiKeyDisplay').textContent=apiVisible?'crm_live_sk_9Xa2kP8mNqR5vT7wLjBcYdFhG3sU':'crm_live_••••••••••••••••••••••••••••••••';
+  document.getElementById('apiEyeIcon').className=apiVisible?'fas fa-eye-slash':'fas fa-eye';
+  document.querySelector('[onclick="toggleApiKey()"]').innerHTML=`<i class="${apiVisible?'fas fa-eye-slash':'fas fa-eye'}" id="apiEyeIcon"></i> ${apiVisible?'Hide':'Show'}`;
+}
+
+function copyApi(){
+  navigator.clipboard?.writeText('crm_live_sk_9Xa2kP8mNqR5vT7wLjBcYdFhG3sU').catch(()=>{});
+  showToastMsg('Copied!','API key copied to clipboard.');
+}
+
+// Save
+function saveSettings(){
+  const btn=document.querySelector('.save-btn');
+  btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Saving…';
+  btn.disabled=true;
+  setTimeout(()=>{
+    btn.innerHTML='<i class="fas fa-save"></i> Save Changes';
+    btn.disabled=false;
+    showToastMsg('Changes saved','All your settings have been updated successfully.');
+  },1000);
+}
+
+// Toast
+function showToast(){showToastMsg('Session revoked','Device has been logged out.')}
+function showToastMsg(title,sub){
+  document.getElementById('toastTitle').textContent=title;
+  document.getElementById('toastSub').textContent=sub;
+  const t=document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3500);
+}
+
+// Logout modal
+function showLogoutModal(e){e.preventDefault();document.getElementById('logoutModal').classList.add('show')}
+function doLogout(){
+  document.getElementById('logoutModal').classList.remove('show');
+  setTimeout(()=>window.location.href='login.html',300);
+}
+
+// Close modals on overlay click
+document.querySelectorAll('.modal-overlay').forEach(o=>{
+  o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('show')});
+});
+
+// Init usage bars on billing (if starts there)
+setTimeout(()=>{
+  document.querySelectorAll('.usage-fill').forEach(b=>{b.style.transition='width 1s cubic-bezier(.4,0,.2,1)';b.style.width=b.dataset.w||'0%'});
+},400);
+</script>
+</body>
+</html>

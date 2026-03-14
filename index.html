@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CRM Pro — Login</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800;900&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:#07070f;
+  --bg2:#0d0d1a;
+  --surface:#12121f;
+  --surface2:#1a1a2e;
+  --border:rgba(255,255,255,0.06);
+  --border2:rgba(255,255,255,0.12);
+  --text:#f0f0f8;
+  --text2:#7878a0;
+  --text3:#4a4a6a;
+  --accent:#7c6af7;
+  --accent2:#a594ff;
+  --accent-glow:rgba(124,106,247,0.3);
+  --accent-glow2:rgba(124,106,247,0.12);
+  --teal:#2dd4bf;
+  --teal-glow:rgba(45,212,191,0.2);
+  --rose:#f43f6a;
+  --amber:#fbbf24;
+  --green:#34d399;
+}
+
+html,body{height:100%;overflow:hidden}
+
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  display:flex;
+  position:relative;
+}
+
+/* ── ANIMATED BACKGROUND ── */
+.bg-canvas{
+  position:fixed;inset:0;z-index:0;
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 50%, rgba(124,106,247,0.18) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 80% at 80% 30%, rgba(45,212,191,0.10) 0%, transparent 50%),
+    radial-gradient(ellipse 40% 40% at 60% 80%, rgba(244,63,106,0.08) 0%, transparent 50%),
+    #07070f;
+}
+
+/* Animated orbs */
+.orb{
+  position:fixed;border-radius:50%;filter:blur(80px);
+  animation:orbFloat linear infinite;
+  pointer-events:none;z-index:0;
+}
+.orb1{width:500px;height:500px;left:-100px;top:-100px;background:rgba(124,106,247,0.12);animation-duration:25s}
+.orb2{width:400px;height:400px;right:-80px;top:200px;background:rgba(45,212,191,0.08);animation-duration:20s;animation-delay:-8s}
+.orb3{width:300px;height:300px;left:30%;bottom:-50px;background:rgba(244,63,106,0.06);animation-duration:30s;animation-delay:-15s}
+
+@keyframes orbFloat{
+  0%,100%{transform:translate(0,0) scale(1)}
+  25%{transform:translate(30px,-20px) scale(1.05)}
+  50%{transform:translate(-20px,30px) scale(0.95)}
+  75%{transform:translate(20px,20px) scale(1.03)}
+}
+
+/* Noise overlay */
+.noise{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0.35;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E")}
+
+/* Grid lines */
+.grid-lines{
+  position:fixed;inset:0;z-index:0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+  background-size:60px 60px;
+  mask-image:radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%);
+}
+
+/* ── SPLIT LAYOUT ── */
+.left-panel{
+  width:52%;min-height:100vh;
+  position:relative;z-index:10;
+  display:flex;flex-direction:column;
+  justify-content:center;
+  padding:60px 70px;
+  border-right:1px solid var(--border);
+}
+
+.right-panel{
+  flex:1;min-height:100vh;
+  position:relative;z-index:10;
+  display:flex;flex-direction:column;
+  justify-content:center;align-items:center;
+  padding:60px 70px;
+  overflow:hidden;
+}
+
+/* ── LEFT: HERO CONTENT ── */
+.hero-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(124,106,247,0.1);
+  border:1px solid rgba(124,106,247,0.25);
+  border-radius:20px;
+  padding:6px 14px 6px 10px;
+  font-size:11.5px;font-weight:600;
+  color:var(--accent2);
+  margin-bottom:32px;
+  animation:slideIn .7s cubic-bezier(.4,0,.2,1) both;
+}
+
+.badge-dot{
+  width:7px;height:7px;border-radius:50%;
+  background:var(--green);
+  box-shadow:0 0 8px var(--green);
+  animation:pulse 2s ease infinite;
+}
+
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.6;transform:scale(0.8)}}
+
+.hero-headline{
+  font-family:'Syne',sans-serif;
+  font-size:clamp(38px,4.5vw,58px);
+  font-weight:900;
+  line-height:1.05;
+  letter-spacing:-2px;
+  margin-bottom:20px;
+  animation:slideIn .7s cubic-bezier(.4,0,.2,1) .1s both;
+}
+
+.hero-headline .line2{
+  display:block;
+  background:linear-gradient(135deg,var(--accent2),var(--teal));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+
+.hero-sub{
+  font-size:15.5px;font-weight:400;
+  color:var(--text2);line-height:1.7;
+  max-width:400px;
+  margin-bottom:44px;
+  animation:slideIn .7s cubic-bezier(.4,0,.2,1) .2s both;
+}
+
+/* Feature pills */
+.features{
+  display:flex;flex-direction:column;gap:12px;
+  animation:slideIn .7s cubic-bezier(.4,0,.2,1) .3s both;
+}
+
+.feature-row{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 16px;
+  background:rgba(255,255,255,0.025);
+  border:1px solid var(--border);
+  border-radius:12px;
+  transition:all .2s;
+  cursor:default;
+}
+
+.feature-row:hover{background:rgba(255,255,255,0.04);border-color:var(--border2);transform:translateX(4px)}
+
+.feat-icon{
+  width:34px;height:34px;border-radius:9px;
+  display:grid;place-items:center;font-size:14px;
+  flex-shrink:0;
+}
+
+.feat-icon.v1{background:rgba(124,106,247,0.15);color:var(--accent2)}
+.feat-icon.v2{background:rgba(45,212,191,0.12);color:var(--teal)}
+.feat-icon.v3{background:rgba(52,211,153,0.12);color:var(--green)}
+
+.feat-text{font-size:13px;font-weight:500}
+.feat-sub{font-size:11.5px;color:var(--text2)}
+
+/* Stats row */
+.stats-row{
+  display:flex;gap:28px;
+  margin-top:40px;
+  padding-top:32px;
+  border-top:1px solid var(--border);
+  animation:slideIn .7s cubic-bezier(.4,0,.2,1) .4s both;
+}
+
+.stat-mini{text-align:center}
+
+.sm-val{
+  font-family:'Syne',sans-serif;
+  font-size:28px;font-weight:900;
+  letter-spacing:-1px;
+  background:linear-gradient(135deg,var(--accent2),var(--teal));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+
+.sm-label{font-size:11px;color:var(--text2);font-weight:500;margin-top:2px}
+
+.stat-sep{width:1px;background:var(--border);align-self:stretch}
+
+/* ── RIGHT: LOGIN FORM ── */
+.form-container{
+  width:100%;max-width:400px;
+  animation:fadeUp .8s cubic-bezier(.4,0,.2,1) .1s both;
+}
+
+/* Logo */
+.form-logo{
+  display:flex;align-items:center;gap:10px;
+  margin-bottom:36px;
+  justify-content:center;
+}
+
+.logo-icon-lg{
+  width:44px;height:44px;
+  background:var(--accent);
+  border-radius:14px;
+  display:grid;place-items:center;
+  box-shadow:0 0 30px var(--accent-glow),0 0 60px var(--accent-glow2);
+}
+
+.logo-icon-lg svg{width:22px;height:22px;color:#fff}
+.logo-text-lg{font-family:'Syne',sans-serif;font-weight:900;font-size:22px;letter-spacing:-.5px}
+.logo-badge-lg{font-size:9px;font-weight:700;background:var(--accent);color:#fff;padding:2px 7px;border-radius:20px;letter-spacing:.5px}
+
+/* Card */
+.login-card{
+  background:rgba(18,18,31,0.8);
+  backdrop-filter:blur(24px);
+  border:1px solid var(--border2);
+  border-radius:24px;
+  padding:36px;
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,0.04),
+    0 24px 80px rgba(0,0,0,0.5),
+    0 0 80px rgba(124,106,247,0.06);
+}
+
+.card-title{
+  font-family:'Syne',sans-serif;
+  font-size:22px;font-weight:800;
+  letter-spacing:-.5px;
+  margin-bottom:4px;
+}
+
+.card-sub{font-size:13px;color:var(--text2);margin-bottom:28px}
+
+/* Form elements */
+.f-group{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.f-label{font-size:12px;font-weight:600;color:var(--text2);letter-spacing:.3px}
+.f-label .req{color:var(--rose);margin-left:2px}
+
+.f-input-wrap{position:relative}
+
+.f-input{
+  width:100%;background:rgba(255,255,255,0.04);
+  border:1.5px solid var(--border2);
+  border-radius:12px;color:var(--text);
+  padding:12px 14px 12px 42px;
+  font-size:14px;font-family:'DM Sans',sans-serif;
+  outline:none;transition:all .25s;
+}
+
+.f-input::placeholder{color:var(--text3)}
+.f-input:focus{border-color:var(--accent);background:rgba(124,106,247,0.05);box-shadow:0 0 0 3px var(--accent-glow2)}
+.f-input.error{border-color:var(--rose);box-shadow:0 0 0 3px rgba(244,63,106,0.12)}
+
+.f-icon{
+  position:absolute;left:14px;top:50%;transform:translateY(-50%);
+  color:var(--text2);font-size:14px;pointer-events:none;
+  transition:color .25s;
+}
+
+.f-input-wrap:focus-within .f-icon{color:var(--accent2)}
+
+.f-eye{
+  position:absolute;right:14px;top:50%;transform:translateY(-50%);
+  color:var(--text2);font-size:14px;cursor:pointer;
+  transition:color .2s;background:none;border:none;padding:0;
+}
+.f-eye:hover{color:var(--text)}
+
+.f-error{font-size:11px;color:var(--rose);display:none;margin-top:2px}
+.f-error.show{display:block}
+
+/* Row */
+.f-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+.f-check-wrap{display:flex;align-items:center;gap:8px;cursor:pointer}
+.f-check{
+  width:16px;height:16px;border-radius:5px;
+  border:1.5px solid var(--border2);
+  background:transparent;cursor:pointer;
+  appearance:none;transition:all .15s;flex-shrink:0;
+}
+.f-check:checked{background:var(--accent);border-color:var(--accent)}
+.f-check:checked::after{content:'✓';display:block;color:#fff;font-size:10px;text-align:center;line-height:14px}
+.f-check-label{font-size:12.5px;color:var(--text2)}
+.f-forgot{font-size:12.5px;color:var(--accent2);text-decoration:none;font-weight:600;transition:color .2s}
+.f-forgot:hover{color:var(--accent2);text-decoration:underline}
+
+/* Submit button */
+.btn-login{
+  width:100%;
+  background:var(--accent);
+  border:none;color:#fff;
+  padding:13px;border-radius:12px;
+  font-family:'Syne',sans-serif;
+  font-size:15px;font-weight:700;
+  cursor:pointer;
+  transition:all .25s;
+  box-shadow:0 4px 20px var(--accent-glow),0 0 0 0 var(--accent-glow2);
+  letter-spacing:-.2px;
+  position:relative;overflow:hidden;
+}
+
+.btn-login::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,0.1),transparent);
+  opacity:0;transition:opacity .25s;
+}
+.btn-login:hover::before{opacity:1}
+.btn-login:hover{transform:translateY(-2px);box-shadow:0 8px 32px var(--accent-glow)}
+.btn-login:active{transform:translateY(0)}
+.btn-login:disabled{opacity:.6;cursor:not-allowed;transform:none}
+
+.btn-login .btn-inner{display:flex;align-items:center;justify-content:center;gap:8px}
+
+/* Divider */
+.divider{display:flex;align-items:center;gap:12px;margin:20px 0;color:var(--text3);font-size:12px}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* SSO buttons */
+.sso-row{display:flex;gap:10px}
+.sso-btn{
+  flex:1;display:flex;align-items:center;justify-content:center;gap:8px;
+  background:rgba(255,255,255,0.04);
+  border:1.5px solid var(--border2);
+  border-radius:12px;padding:11px;
+  color:var(--text2);font-size:13px;font-weight:600;
+  font-family:'DM Sans',sans-serif;cursor:pointer;
+  transition:all .2s;
+}
+.sso-btn:hover{background:rgba(255,255,255,0.07);border-color:rgba(255,255,255,0.18);color:var(--text)}
+.sso-btn i{font-size:15px}
+
+/* Bottom link */
+.card-bottom{text-align:center;margin-top:24px;font-size:13px;color:var(--text2)}
+.card-bottom a{color:var(--accent2);text-decoration:none;font-weight:600}
+.card-bottom a:hover{text-decoration:underline}
+
+/* Floating mini cards on right */
+.floating-cards{
+  position:absolute;
+  pointer-events:none;
+  z-index:5;
+  top:0;left:0;right:0;bottom:0;
+}
+
+.float-card{
+  position:absolute;
+  background:rgba(18,18,31,0.85);
+  backdrop-filter:blur(20px);
+  border:1px solid var(--border2);
+  border-radius:14px;
+  padding:14px 18px;
+  box-shadow:0 8px 32px rgba(0,0,0,0.4);
+  animation:floatCard ease-in-out infinite;
+}
+
+.float-card.fc1{top:12%;left:5%;animation-duration:6s;animation-delay:0s}
+.float-card.fc2{top:35%;right:8%;animation-duration:7s;animation-delay:-3s}
+.float-card.fc3{bottom:20%;left:10%;animation-duration:8s;animation-delay:-5s}
+.float-card.fc4{bottom:38%;right:5%;animation-duration:6.5s;animation-delay:-2s}
+
+@keyframes floatCard{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+
+.fc-label{font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--text2);margin-bottom:6px}
+.fc-val{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;letter-spacing:-.8px}
+.fc-sub{font-size:11px;color:var(--text2);margin-top:2px;display:flex;align-items:center;gap:4px}
+.fc-up{color:var(--green);font-weight:700}
+.fc-dn{color:var(--rose);font-weight:700}
+
+/* Mini avatar stack */
+.av-stack{display:flex;margin-bottom:8px}
+.av-s{width:26px;height:26px;border-radius:50%;border:2px solid var(--surface);display:grid;place-items:center;font-size:9px;font-weight:700;color:#fff;margin-left:-6px;flex-shrink:0}
+.av-s:first-child{margin-left:0}
+
+/* Progress ring */
+.ring-wrap{display:flex;align-items:center;gap:12px}
+.ring-label{font-size:11.5px;color:var(--text2)}
+
+/* Pulse ring for live indicator */
+.live-dot{
+  width:8px;height:8px;border-radius:50%;
+  background:var(--green);
+  position:relative;display:inline-block;margin-right:4px;
+}
+.live-dot::after{
+  content:'';position:absolute;inset:-4px;
+  border-radius:50%;border:2px solid var(--green);
+  opacity:0;animation:ring 2s ease-out infinite;
+}
+@keyframes ring{0%{transform:scale(1);opacity:.8}100%{transform:scale(2.2);opacity:0}}
+
+/* Animated gradient text in the headline */
+.grad-text{
+  background:linear-gradient(90deg,var(--accent2),var(--teal),var(--accent2));
+  background-size:200% 100%;
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+  animation:shimmer 4s linear infinite;
+}
+@keyframes shimmer{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+
+/* ANIMATIONS */
+@keyframes slideIn{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:translateX(0)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+
+/* Toast */
+.toast{position:fixed;bottom:28px;right:28px;background:var(--surface2);border:1px solid var(--border2);border-radius:14px;padding:14px 20px;display:flex;align-items:center;gap:14px;font-size:13px;font-weight:500;box-shadow:0 16px 48px rgba(0,0,0,.5);z-index:1000;transform:translateY(80px);opacity:0;transition:all .35s cubic-bezier(.4,0,.2,1)}
+.toast.show{transform:translateY(0);opacity:1}
+.toast-icon{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:13px;flex-shrink:0}
+
+/* Right panel bg */
+.right-panel::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 70% 70% at 50% 50%, rgba(124,106,247,0.06) 0%, transparent 70%);
+  pointer-events:none;
+}
+
+@media(max-width:900px){
+  .left-panel{display:none}
+  .right-panel{width:100%;padding:40px 28px}
+}
+</style>
+</head>
+<body>
+
+<div class="bg-canvas"></div>
+<div class="grid-lines"></div>
+<div class="noise"></div>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+
+<!-- LEFT PANEL -->
+<div class="left-panel">
+  <div class="hero-badge">
+    <span class="badge-dot"></span>
+    Live system — 248 leads active
+  </div>
+
+  <h1 class="hero-headline">
+    Close more deals<br>
+    <span class="line2 grad-text">smarter & faster.</span>
+  </h1>
+
+  <p class="hero-sub">CRM Pro gives your team a single source of truth — track every lead, contact and conversion from one beautiful dashboard.</p>
+
+  <div class="features">
+    <div class="feature-row">
+      <div class="feat-icon v1"><i class="fas fa-bolt"></i></div>
+      <div>
+        <div class="feat-text">Real-time Lead Tracking</div>
+        <div class="feat-sub">Instant updates across your entire pipeline</div>
+      </div>
+    </div>
+    <div class="feature-row">
+      <div class="feat-icon v2"><i class="fas fa-chart-line"></i></div>
+      <div>
+        <div class="feat-text">AI-Powered Analytics</div>
+        <div class="feat-sub">Score leads automatically, never miss an opportunity</div>
+      </div>
+    </div>
+    <div class="feature-row">
+      <div class="feat-icon v3"><i class="fas fa-shield-alt"></i></div>
+      <div>
+        <div class="feat-text">Enterprise-Grade Security</div>
+        <div class="feat-sub">SOC 2 compliant with end-to-end encryption</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-mini">
+      <div class="sm-val">12k+</div>
+      <div class="sm-label">Leads Managed</div>
+    </div>
+    <div class="stat-sep"></div>
+    <div class="stat-mini">
+      <div class="sm-val">94%</div>
+      <div class="sm-label">Satisfaction</div>
+    </div>
+    <div class="stat-sep"></div>
+    <div class="stat-mini">
+      <div class="sm-val">3.2x</div>
+      <div class="sm-label">Revenue Boost</div>
+    </div>
+    <div class="stat-sep"></div>
+    <div class="stat-mini">
+      <div class="sm-val">500+</div>
+      <div class="sm-label">Teams Using</div>
+    </div>
+  </div>
+</div>
+
+<!-- RIGHT PANEL -->
+<div class="right-panel">
+
+  <!-- Floating ambient cards -->
+  <div class="floating-cards">
+    <div class="float-card fc1">
+      <div class="fc-label">New Leads Today</div>
+      <div class="fc-val" style="color:var(--accent2)">+12</div>
+      <div class="fc-sub"><span class="fc-up"><i class="fas fa-arrow-up"></i> 8%</span> vs yesterday</div>
+    </div>
+
+    <div class="float-card fc2">
+      <div class="fc-label">Team Online</div>
+      <div class="av-stack">
+        <div class="av-s" style="background:linear-gradient(135deg,#7c6af7,#a594ff)">JD</div>
+        <div class="av-s" style="background:linear-gradient(135deg,#2dd4bf,#22d3ee)">SW</div>
+        <div class="av-s" style="background:linear-gradient(135deg,#34d399,#10b981)">MB</div>
+        <div class="av-s" style="background:var(--surface2);color:var(--text2);font-size:9px">+5</div>
+      </div>
+      <div class="fc-sub"><span class="live-dot"></span>8 members active now</div>
+    </div>
+
+    <div class="float-card fc3">
+      <div class="fc-label">Conversion Rate</div>
+      <div class="fc-val" style="color:var(--green)">29.3%</div>
+      <div class="fc-sub"><span class="fc-up"><i class="fas fa-arrow-up"></i> 3.1%</span> this week</div>
+    </div>
+
+    <div class="float-card fc4">
+      <div class="fc-label">Pipeline Value</div>
+      <div class="fc-val" style="color:var(--amber)">$132k</div>
+      <div class="fc-sub"><span class="fc-up"><i class="fas fa-arrow-up"></i> 12%</span> from last month</div>
+    </div>
+  </div>
+
+  <!-- Form -->
+  <div class="form-container">
+    <div class="form-logo">
+      <div class="logo-icon-lg">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+      </div>
+      <span class="logo-text-lg">CRM</span>
+      <span class="logo-badge-lg">DVP </span>
+    </div>
+
+    <div class="login-card">
+      <div class="card-title">Welcome back 👋</div>
+      <div class="card-sub">Sign in to your workspace to continue</div>
+
+      <!-- Email -->
+      <div class="f-group">
+        <label class="f-label">Email Address <span class="req">*</span></label>
+        <div class="f-input-wrap">
+          <i class="f-icon fas fa-envelope"></i>
+          <input class="f-input" id="emailInput" type="email" placeholder="admin@crmpro.io" value="admin@crmpro.io">
+        </div>
+        <span class="f-error" id="err-email">Please enter a valid email</span>
+      </div>
+
+      <!-- Password -->
+      <div class="f-group">
+        <label class="f-label">Password <span class="req">*</span></label>
+        <div class="f-input-wrap">
+          <i class="f-icon fas fa-lock"></i>
+          <input class="f-input" id="passInput" type="password" placeholder="••••••••" value="password123">
+          <button class="f-eye" type="button" onclick="togglePass()" id="eyeBtn"><i class="fas fa-eye" id="eyeIcon"></i></button>
+        </div>
+        <span class="f-error" id="err-pass">Password must be at least 8 characters</span>
+      </div>
+
+      <!-- Remember / Forgot -->
+      <div class="f-row">
+        <label class="f-check-wrap">
+          <input type="checkbox" class="f-check" checked>
+          <span class="f-check-label">Remember me</span>
+        </label>
+        <a href="#" class="f-forgot">Forgot password?</a>
+      </div>
+
+      <!-- Submit -->
+      <button class="btn-login" id="loginBtn" onclick="doLogin()">
+        <div class="btn-inner" id="btnInner">
+          <i class="fas fa-arrow-right-to-bracket"></i>
+          Sign In to Dashboard
+        </div>
+      </button>
+
+      <!-- Divider -->
+      <div class="divider">or continue with</div>
+
+      <!-- SSO -->
+      <div class="sso-row">
+        <button class="sso-btn"><i class="fab fa-google" style="color:#ea4335"></i> Google</button>
+        <button class="sso-btn"><i class="fab fa-microsoft" style="color:#00a4ef"></i> Microsoft</button>
+        <button class="sso-btn"><i class="fab fa-github"></i> GitHub</button>
+      </div>
+    </div>
+
+    <div class="card-bottom">
+      Don't have an account? <a href="#">Request access</a>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <div class="toast-icon" id="toastIcon"></div>
+  <div id="toastText"></div>
+</div>
+
+<script>
+function togglePass(){
+  const inp=document.getElementById('passInput');
+  const icon=document.getElementById('eyeIcon');
+  if(inp.type==='password'){inp.type='text';icon.className='fas fa-eye-slash'}
+  else{inp.type='password';icon.className='fas fa-eye'}
+}
+
+function showToast(msg,type){
+  const t=document.getElementById('toast');
+  const icon=document.getElementById('toastIcon');
+  const text=document.getElementById('toastText');
+  if(type==='success'){
+    icon.style.cssText='background:rgba(52,211,153,0.15);color:#34d399';
+    icon.innerHTML='<i class="fas fa-check"></i>';
+  } else {
+    icon.style.cssText='background:rgba(244,63,106,0.15);color:#f43f6a';
+    icon.innerHTML='<i class="fas fa-times"></i>';
+  }
+  text.innerHTML=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3500);
+}
+
+function doLogin(){
+  const email=document.getElementById('emailInput').value.trim();
+  const pass=document.getElementById('passInput').value.trim();
+  let ok=true;
+
+  const emailEl=document.getElementById('emailInput');
+  const errEmail=document.getElementById('err-email');
+  if(!email||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+    emailEl.classList.add('error');errEmail.classList.add('show');ok=false;
+  } else {emailEl.classList.remove('error');errEmail.classList.remove('show')}
+
+  const passEl=document.getElementById('passInput');
+  const errPass=document.getElementById('err-pass');
+  if(!pass||pass.length<6){
+    passEl.classList.add('error');errPass.classList.add('show');ok=false;
+  } else {passEl.classList.remove('error');errPass.classList.remove('show')}
+
+  if(!ok) return;
+
+  const btn=document.getElementById('loginBtn');
+  const inner=document.getElementById('btnInner');
+  btn.disabled=true;
+  inner.innerHTML='<i class="fas fa-spinner fa-spin"></i> Authenticating…';
+
+  setTimeout(()=>{
+    showToast('<strong>Welcome back, Admin!</strong><br><span style="font-size:12px;opacity:.7">Redirecting to dashboard…</span>','success');
+    inner.innerHTML='<i class="fas fa-check"></i> Authenticated!';
+    btn.style.background='var(--green)';
+    setTimeout(()=>{ window.location.href='dashboard.html'; },1400);
+  },1600);
+}
+
+// Enter key
+document.addEventListener('keydown',e=>{ if(e.key==='Enter') doLogin(); });
+
+// Subtle orb tracking with mouse
+document.addEventListener('mousemove',e=>{
+  const x=(e.clientX/window.innerWidth-.5)*20;
+  const y=(e.clientY/window.innerHeight-.5)*20;
+  document.querySelector('.orb1').style.transform=`translate(${x}px,${y}px)`;
+  document.querySelector('.orb2').style.transform=`translate(${-x*.6}px,${-y*.6}px)`;
+});
+</script>
+</body>
+</html>
